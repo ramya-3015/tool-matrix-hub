@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool Matrix Hub - Developer Ecosystem</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary-color: #4f46e5;
+            --accent-color: #06b6d4;
+            --hero-gradient: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --primary-color: #6366f1;
+            --hero-gradient: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.2s, border-color 0.2s; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: var(--bg-color); color: var(--text-color); padding-bottom: 50px; }
+        
+        /* Layout & Navigation */
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; background-color: var(--card-bg); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary-color); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .nav-actions { display: flex; align-items: center; gap: 15px; }
+        .theme-toggle { background: none; border: 1px solid var(--border-color); color: var(--text-color); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 600; }
+        
+        .app-page { display: none; padding: 25px 5%; animation: fadeIn 0.4s ease-in-out forwards; }
+        .app-page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* PAGE 1: HOME STYLING */
+        .hero-banner { background: var(--hero-gradient); color: white; padding: 60px 40px; border-radius: 20px; text-align: center; margin-bottom: 40px; position: relative; overflow: hidden; }
+        .hero-animation-mock { position: absolute; top:0; left:0; width:100%; height:100%; opacity:0.1; background: radial-gradient(circle, #fff 10%, transparent 11%); background-size: 20px 20px; animation: bannerMove 20s linear infinite; }
+        @keyframes bannerMove { from { background-position: 0 0; } to { background-position: 400px 400px; } }
+        .search-container { max-width: 600px; margin: 25px auto 0 auto; display: flex; gap: 10px; }
+        .search-bar { flex: 1; padding: 15px 20px; border-radius: 30px; border: none; outline: none; font-size: 1rem; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        
+        .section-title { font-size: 1.8rem; font-weight: 700; margin: 35px 0 20px 0; display: flex; align-items: center; gap: 10px; }
+        .domain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .domain-card { background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 25px; border-radius: 15px; text-align: center; cursor: pointer; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .domain-card:hover { transform: translateY(-5px); border-color: var(--primary-color); }
+        .domain-card i { font-size: 2.5rem; color: var(--primary-color); margin-bottom: 15px; }
+
+        /* PAGE 2: DOMAIN STYLING */
+        .domain-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; background-color: var(--card-bg); padding: 35px; border-radius: 20px; border: 1px solid var(--border-color); margin-bottom: 40px; }
+        .hero-img-mock { background: linear-gradient(45deg, #818cf8, #34d399); border-radius: 12px; min-height: 200px; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; }
+        .roadmap-box { background-color: var(--card-bg); border-left: 5px solid var(--accent-color); padding: 20px; border-radius: 0 15px 15px 0; margin-bottom: 35px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .level-deck { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .level-card { background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 25px; border-radius: 15px; cursor: pointer; text-align: left; position: relative; }
+        .level-card:hover { border-color: var(--accent-color); background: linear-gradient(to bottom right, var(--card-bg), var(--bg-color)); }
+        .level-card h3 { font-size: 1.4rem; color: var(--primary-color); margin-bottom: 10px; }
+
+        /* PAGE 3: TOOLS STYLING */
+        .tools-layout { display: grid; grid-template-columns: 1fr; gap: 25px; }
+        @media (min-width: 1024px) { .tools-layout { grid-template-columns: 3fr 1fr; } }
+        .filter-section { background-color: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 25px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; }
+        .filter-group { display: flex; flex-direction: column; gap: 6px; }
+        .filter-group label { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+        .filter-group select, .filter-group input { padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); background-color: var(--bg-color); color: var(--text-color); outline: none; }
+        
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .badges-wrapper { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+        .badge { font-size: 0.72rem; padding: 4px 8px; border-radius: 6px; font-weight: 700; color: #fff; display: inline-flex; align-items: center; gap: 4px; }
+        .badge-top-rated { background-color: #f59e0b; }
+        .badge-beginner { background-color: #3b82f6; }
+        .badge-recommended { background-color: #10b981; }
+        .badge-trending { background-color: #ef4444; }
+        
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .action-icons { display: flex; align-items: center; gap: 10px; }
+        .fav-btn { background: none; border: none; cursor: pointer; font-size: 1.2rem; color: var(--text-muted); }
+        .fav-btn.active { color: #e11d48; }
+        .card-meta { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.6; }
+        .card-links { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-link { padding: 8px 12px; border-radius: 6px; text-decoration: none; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; color: white; }
+        .btn-web { background-color: var(--primary-color); }
+        .btn-play { background-color: #22c55e; }
+
+        /* Compare Sidebar */
+        .compare-panel { background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 20px; border-radius: 12px; height: fit-content; position: sticky; top: 90px; }
+        .compare-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: 0.88rem; }
+        .compare-modal-btn { width: 100%; padding: 12px; background-color: var(--accent-color); color: white; border: none; border-radius: 8px; margin-top: 15px; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo" onclick="navigateTo('homePage')"><i class="fa-solid fa-cubes"></i> Tool Matrix Hub</div>
+        <div class="nav-actions">
+            <button class="theme-toggle" onclick="toggleTheme()"><i class="fa-solid fa-moon"></i> Dark Mode</button>
+        </div>
+    </nav>
+
+    <section id="homePage" class="app-page active">
+        <div class="hero-banner">
+            <div class="hero-animation-mock"></div>
+            <h1 style="font-size: 2.5rem; font-weight: 800;">Find the Best Developer Ecosystem Tools</h1>
+            <p style="margin-top: 10px; opacity: 0.9;">Direct specs, clear roadmap pipelines, and global rankings.</p>
+            <div class="search-container">
+                <input type="text" id="globalSearch" class="search-bar" placeholder="Search across 100+ tech stack tools directly..." onkeyup="handleGlobalSearch(event)">
+            </div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-layer-group"></i> Explore Main Tech Domains</h2>
+        <div class="domain-grid">
+            <div class="domain-card" onclick="openDomain('AI & ML')"><i class="fa-solid fa-brain"></i><h3>AI & ML</h3><p style="color:var(--text-muted); font-size:0.85rem; margin-top:5px;">Models, MLOps & Vector Databases</p></div>
+            <div class="domain-card" onclick="openDomain('Data Science')"><i class="fa-solid fa-chart-pie"></i><h3>Data Science</h3><p style="color:var(--text-muted); font-size:0.85rem; margin-top:5px;">Analytics, Warehousing & Spark Engine</p></div>
+            <div class="domain-card" onclick="openDomain('Web Development')"><i class="fa-solid fa-code"></i><h3>Web Dev</h3><p style="color:var(--text-muted); font-size:0.85rem; margin-top:5px;">Frameworks, Architecture & CMS</p></div>
+            <div class="domain-card" onclick="openDomain('UI/UX')"><i class="fa-solid fa-compass-drafting"></i><h3>UI/UX</h3><p style="color:var(--text-muted); font-size:0.85rem; margin-top:5px;">Prototyping, Vectors & Interaction</p></div>
+            <div class="domain-card" onclick="openDomain('Cyber Security')"><i class="fa-solid fa-shield-halved"></i><h3>Cyber Security</h3><p style="color:var(--text-muted); font-size:0.85rem; margin-top:5px;">Pen-testing, Network Security & Forensics</p></div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-fire"></i> Trending Global Top Ecosystem Picks</h2>
+        <div class="cards-grid" id="trendingHomeGrid"></div>
+    </section>
+
+    <section id="domainPage" class="app-page">
+        <div style="margin-bottom: 20px;"><button onclick="navigateTo('homePage')" style="background:none; border:none; color:var(--primary-color); cursor:pointer; font-weight:700;"><i class="fa-solid fa-arrow-left"></i> Back to Home</button></div>
+        
+        <div class="domain-hero">
+            <div>
+                <h1 id="domainTitle" style="font-size: 2.2rem; margin-bottom: 10px;">Domain</h1>
+                <p id="domainDesc" style="color: var(--text-muted); line-height: 1.6;">Description</p>
+            </div>
+            <div class="hero-img-mock" id="domainHeroIcon"><i class="fa-solid fa-rocket"></i></div>
+        </div>
+
+        <div class="roadmap-box">
+            <h3 style="margin-bottom: 8px;"><i class="fa-solid fa-map-signs"></i> Structured Beginner Pipeline Roadmap</h3>
+            <p id="domainRoadmap" style="font-size: 0.95rem; color: var(--text-muted);">Steps to execute mastering this career stream efficiently.</p>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-stairs"></i> Filter by Target Complexity Level</h2>
+        <div class="level-deck">
+            <div class="level-card" onclick="openToolsPageWithLevel('Beginner')"><h3>Beginner Stack</h3><p style="color:var(--text-muted)">Essential entry-level utility packages, IDE extensions, and GUI platforms.</p><span style="position:absolute; bottom:15px; right:20px; color:var(--accent-color)"><i class="fa-solid fa-circle-arrow-right"></i></span></div>
+            <div class="level-card" onclick="openToolsPageWithLevel('Intermediate')"><h3>Intermediate Stack</h3><p style="color:var(--text-muted)">Production grade platforms, server operations components, and SDK networks.</p><span style="position:absolute; bottom:15px; right:20px; color:var(--accent-color)"><i class="fa-solid fa-circle-arrow-right"></i></span></div>
+            <div class="level-card" onclick="openToolsPageWithLevel('Advanced')"><h3>Advanced Ecosystem</h3><p style="color:var(--text-muted)">Deep architectural orchestration engines, complex binary compilers, and cloud pipelines.</p><span style="position:absolute; bottom:15px; right:20px; color:var(--accent-color)"><i class="fa-solid fa-circle-arrow-right"></i></span></div>
+        </div>
+    </section>
+
+    <section id="toolsPage" class="app-page">
+        <div style="margin-bottom: 20px;"><button id="backToDomainBtn" style="background:none; border:none; color:var(--primary-color); cursor:pointer; font-weight:700;"><i class="fa-solid fa-arrow-left"></i> Back to Domain</button></div>
+
+        <h1 id="toolsPageHeading" style="margin-bottom: 25px;">Engine Blocks Available</h1>
+
+        <div class="filter-section">
+            <div class="filter-group"><label>Field Sector</label><select id="fieldSelect" onchange="applyFilters()"><option value="AI & ML">AI & ML</option><option value="Data Science">Data Science</option><option value="Web Development">Web Development</option><option value="UI/UX">UI/UX</option><option value="Cyber Security">Cyber Security</option></select></div>
+            <div class="filter-group"><label>Skill Level</label><select id="levelSelect" onchange="applyFilters()"><option value="">All Complexity Levels</option><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option></select></div>
+            <div class="filter-group"><label>Pricing Spectrum</label><select id="priceSelect" onchange="applyFilters()"><option value="">All Pricing Tiers</option><option value="Free">Free Distribution</option><option value="Paid">Commercial / Paid</option><option value="Free / Paid">Freemium Model</option></select></div>
+            <div class="filter-group"><label>OS/Runtime Platform</label><select id="platformSelect" onchange="applyFilters()"><option value="">All Formats</option><option value="Web">Web Engine</option><option value="Windows">Windows System</option><option value="Linux">Linux Kernel</option><option value="macOS">macOS Matrix</option></select></div>
+            <div class="filter-group"><label>Minimum Rating</label><input type="number" id="ratingSelect" step="0.1" min="0" max="5" placeholder="e.g. 4.6" oninput="applyFilters()"></div>
+        </div>
+
+        <div class="tools-layout">
+            <main class="cards-grid" id="mainToolsGrid"></main>
+            <aside class="compare-panel">
+                <h3><i class="fa-solid fa-code-compare"></i> Engine Matrix Comparison</h3>
+                <div id="comparePanelList" style="margin-top: 15px; color: var(--text-muted); font-size: 0.88rem;">No tools locked into comparison grid.</div>
+                <button class="compare-modal-btn" onclick="executeCompareReport()">Compare Specs Summary</button>
+            </aside>
+        </div>
+    </section>
+
+    <script>
+        // Comprehensive Integrated Matrix Framework Configurations (100+ Unique Tools)
+        const toolsDatabase = [
+            // ==================== AI & ML ====================
+            { "id": 1, "field": "AI & ML", "tool": "Hugging Face", "price": "Free / Paid", "rating": 4.8, "platform": "Web", "level": "Intermediate", "website": "https://huggingface.co", "playstore": "", "description": "Hub for open-source AI models, neural datasets, and compute configurations." },
+            { "id": 2, "field": "AI & ML", "tool": "PyTorch Core", "price": "Free", "rating": 4.9, "platform": "Windows / Linux / macOS", "level": "Advanced", "website": "https://pytorch.org", "playstore": "", "description": "Popular industrial tensor computing deep learning framework from Meta AI." },
+            { "id": 3, "field": "AI & ML", "tool": "OpenAI API", "price": "Paid", "rating": 4.8, "platform": "Web / API", "level": "Beginner", "website": "https://openai.com/api", "playstore": "", "description": "Programmatic direct integration layer for high intelligence GPT arrays." },
+            { "id": 4, "field": "AI & ML", "tool": "Claude AI", "price": "Free / Paid", "rating": 4.8, "platform": "Web / iOS / Android", "level": "Beginner", "website": "https://claude.ai", "playstore": "https://play.google.com/store/apps/details?id=com.anthropic.claude", "description": "Advanced contextual reasoning model engine optimized for code execution workflows." },
+            { "id": 5, "field": "AI & ML", "tool": "TensorFlow", "price": "Free", "rating": 4.7, "platform": "Windows / Linux / macOS", "level": "Intermediate", "website": "https://www.tensorflow.org", "playstore": "", "description": "Google's end-to-end open source platform for machine learning automation pipelines." },
+            { "id": 6, "field": "AI & ML", "tool": "Keras API", "price": "Free", "rating": 4.6, "platform": "Web / Python", "level": "Beginner", "website": "https://keras.io", "playstore": "", "description": "High-level deep learning API designed for human beings and fast experimentation." },
+            { "id": 7, "field": "AI & ML", "tool": "Pinecone DB", "price": "Free / Paid", "rating": 4.7, "platform": "Web / Cloud", "level": "Intermediate", "website": "https://www.pinecone.io", "playstore": "", "description": "Managed vector database cloud optimized specifically for semantic LLM search graphs." },
+            { "id": 8, "field": "AI & ML", "tool": "Weights & Biases", "price": "Free / Paid", "rating": 4.6, "platform": "Web / Python", "level": "Advanced", "website": "https://wandb.ai", "playstore": "", "description": "Developer tools for tracking machine learning experiments and dataset version controls." },
+            { "id": 9, "field": "AI & ML", "tool": "LangChain Stack", "price": "Free", "rating": 4.7, "platform": "Web / API", "level": "Intermediate", "website": "https://www.langchain.com", "playstore": "", "description": "Framework designed to simplify building applications using large language models." },
+            { "id": 10, "field": "AI & ML", "tool": "Google Colab", "price": "Free / Paid", "rating": 4.8, "platform": "Web", "level": "Beginner", "website": "https://colab.research.google.com", "playstore": "", "description": "Cloud-based hosted Jupyter notebook system giving free access to GPU instances." },
+            { "id": 11, "field": "AI & ML", "tool": "Replicate Hub", "price": "Paid", "rating": 4.5, "platform": "Web / API", "level": "Beginner", "website": "https://replicate.com", "playstore": "", "description": "Run open-source machine learning models with a cloud API wrapper setup safely." },
+            { "id": 12, "field": "AI & ML", "tool": "Chroma DB", "price": "Free", "rating": 4.6, "platform": "Linux / macOS / Python", "level": "Beginner", "website": "https://www.trychroma.com", "playstore": "", "description": "The open-source embedding database engine built for AI agentic workflows." },
+            { "id": 13, "field": "AI & ML", "tool": "LlamaIndex Engine", "price": "Free", "rating": 4.7, "platform": "Web / API", "level": "Intermediate", "website": "https://www.llamaindex.ai", "playstore": "", "description": "Data framework for LLM applications to ingest, structure, and query private data logs." },
+            { "id": 14, "field": "AI & ML", "tool": "Milvus Vector DB", "price": "Free", "rating": 4.6, "platform": "Linux / Cloud", "level": "Advanced", "website": "https://milvus.io", "playstore": "", "description": "Highly scalable open-source vector database built for massive enterprise analytics query pipelines." },
+            { "id": 15, "field": "AI & ML", "tool": "Scikit-Learn", "price": "Free", "rating": 4.8, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://scikit-learn.org", "playstore": "", "description": "Simple and efficient tools for predictive data analysis and classical machine learning paradigms." },
+            { "id": 16, "field": "AI & ML", "tool": "MLflow Studio", "price": "Free", "rating": 4.5, "platform": "Web / Python", "level": "Intermediate", "website": "https://mlflow.org", "playstore": "", "description": "Open source platform dedicated to managing the end-to-end machine learning lifecycle streams." },
+            { "id": 17, "field": "AI & ML", "tool": "Ollama Local", "price": "Free", "rating": 4.8, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://ollama.com", "playstore": "", "description": "Get up and running with large language models locally on your system hardware node." },
+            { "id": 18, "field": "AI & ML", "tool": "Kubeflow Node", "price": "Free", "rating": 4.5, "platform": "Linux / Cloud", "level": "Advanced", "website": "https://www.kubeflow.org", "playstore": "", "description": "The Machine Learning Toolkit dedicated to orchestrating pipelines over Kubernetes containers." },
+            { "id": 19, "field": "AI & ML", "tool": "vLLM Engine", "price": "Free", "rating": 4.9, "platform": "Linux", "level": "Advanced", "website": "https://github.com/vllm-project/vllm", "playstore": "", "description": "A high-throughput and memory-efficient LLM serving engine using PagedAttention layers." },
+            { "id": 20, "field": "AI & ML", "tool": "Streamlit Apps", "price": "Free / Paid", "rating": 4.7, "platform": "Web", "level": "Beginner", "website": "https://streamlit.io", "playstore": "", "description": "Faster way to build and share interactive machine learning layout data apps in Python." },
+            { "id": 21, "field": "AI & ML", "tool": "Anyscale Platform", "price": "Paid", "rating": 4.6, "platform": "Web / Cloud", "level": "Advanced", "website": "https://www.anyscale.com", "playstore": "", "description": "Production Ray ecosystem infrastructure to scale AI applications and model trainings easily." },
+
+            // ==================== Data Science ====================
+            { "id": 22, "field": "Data Science", "tool": "Kaggle Hub", "price": "Free", "rating": 4.8, "platform": "Web", "level": "Beginner", "website": "https://www.kaggle.com", "playstore": "", "description": "Global competition node offering raw data sheets and cloud notebook instances." },
+            { "id": 23, "field": "Data Science", "tool": "Jupyter Compute", "price": "Free", "rating": 4.7, "platform": "Web / Desktop", "level": "Beginner", "website": "https://jupyter.org", "playstore": "", "description": "Interactive workspace for exploratory computing pipelines and data cleaning scripts." },
+            { "id": 24, "field": "Data Science", "tool": "Power BI Engine", "price": "Free / Paid", "rating": 4.5, "platform": "Windows / Web", "level": "Intermediate", "website": "https://powerbi.microsoft.com", "playstore": "https://play.google.com/store/apps/details?id=com.microsoft.microsoftpowerbi", "description": "Microsoft automated analytical data reporting array mapping." },
+            { "id": 25, "field": "Data Science", "tool": "Databricks Cloud", "price": "Paid", "rating": 4.6, "platform": "Web / Cloud", "level": "Advanced", "website": "https://www.databricks.com", "playstore": "", "description": "Unified scalable analysis cloud matrix operating over managed Apache Spark clusters." },
+            { "id": 26, "field": "Data Science", "tool": "Apache Hadoop Core", "price": "Free", "rating": 4.6, "platform": "Linux", "level": "Advanced", "website": "https://hadoop.apache.org", "playstore": "", "description": "Framework that allows for the distributed processing of large datasets across computer clusters." },
+            { "id": 27, "field": "Data Science", "tool": "Apache Spark Engine", "price": "Free", "rating": 4.8, "platform": "Windows / Linux / macOS", "level": "Advanced", "website": "https://spark.apache.org", "playstore": "", "description": "Lightning-fast unified analytics system for large-scale data computing actions." },
+            { "id": 28, "field": "Data Science", "tool": "Anaconda Suite", "price": "Free / Paid", "rating": 4.6, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://www.anaconda.com", "playstore": "", "description": "The enterprise standard data science package manager engine setup for Python ecosystem." },
+            { "id": 29, "field": "Data Science", "tool": "Tableau Server", "price": "Paid", "rating": 4.7, "platform": "Windows / macOS / Web", "level": "Intermediate", "website": "https://www.tableau.com", "playstore": "https://play.google.com/store/apps/details?id=com.Tableau.TableauApp", "description": "Visual analytics platform transforming operational telemetry sheets into rich dynamic dashboards." },
+            { "id": 30, "field": "Data Science", "tool": "Pandas Framework", "price": "Free", "rating": 4.9, "platform": "Python", "level": "Beginner", "website": "https://pandas.pydata.org", "playstore": "", "description": "Fast, powerful, flexible and easy to use open source data analysis structures tool." },
+            { "id": 31, "field": "Data Science", "tool": "NumPy Toolkit", "price": "Free", "rating": 4.8, "platform": "Python", "level": "Beginner", "website": "https://numpy.org", "playstore": "", "description": "The fundamental library system for scientific computing with multi-dimensional matrix structures." },
+            { "id": 32, "field": "Data Science", "tool": "Dask Clusters", "price": "Free", "rating": 4.5, "platform": "Python / Cloud", "level": "Intermediate", "website": "https://www.dask.org", "playstore": "", "description": "Scale Python code natively across multiple cloud computing nodes effortlessly." },
+            { "id": 33, "field": "Data Science", "tool": "Apache Airflow WMS", "price": "Free", "rating": 4.6, "platform": "Linux / Docker", "level": "Advanced", "website": "https://airflow.apache.org", "playstore": "", "description": "Platform created to programmatically author, schedule and monitor analytical workflows arrays." },
+            { "id": 34, "field": "Data Science", "tool": "Snowflake Warehouse", "price": "Paid", "rating": 4.7, "platform": "Web / Cloud", "level": "Intermediate", "website": "https://www.snowflake.com", "playstore": "", "description": "Cloud-based data storage and analytics platform offering instant relational scaling engine." },
+            { "id": 35, "field": "Data Science", "tool": "SQL Server Studio", "price": "Free / Paid", "rating": 4.5, "platform": "Windows", "level": "Beginner", "website": "https://learn.microsoft.com/en-us/sql/ssms/download-sql-server-management-studio-ssms", "playstore": "", "description": "Integrated database management environment for config actions over SQL systems." },
+            { "id": 36, "field": "Data Science", "tool": "Grafana Monitor", "price": "Free / Paid", "rating": 4.7, "platform": "Linux / Windows / Web", "level": "Intermediate", "website": "https://grafana.com", "playstore": "", "description": "The open observability platform for tracking real-time server query analytics data metrics." },
+            { "id": 37, "field": "Data Science", "tool": "Prometheus Metrics", "price": "Free", "rating": 4.6, "platform": "Linux / Cloud", "level": "Advanced", "website": "https://prometheus.io", "playstore": "", "description": "Open-source monitoring system with a time-series structural data model engine." },
+            { "id": 38, "field": "Data Science", "tool": "Polars Library", "price": "Free", "rating": 4.8, "platform": "Rust / Python", "level": "Intermediate", "website": "https://pola.rs", "playstore": "", "description": "Blazingly fast DataFrame library implemented in Rust programming engine natively." },
+            { "id": 39, "field": "Data Science", "tool": "RapidMiner GUI", "price": "Free / Paid", "rating": 4.4, "platform": "Windows / macOS / Linux", "level": "Beginner", "website": "https://rapidminer.com", "playstore": "", "description": "Visual data science platform for data prep, machine learning, and predictive model designs." },
+            { "id": 40, "field": "Data Science", "tool": "KNIME Analytics", "price": "Free", "rating": 4.5, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://www.knime.com", "playstore": "", "description": "Open source drag-and-drop platform for data integration and automated workflow building blocks." },
+            { "id": 41, "field": "Data Science", "tool": "Alteryx Designer", "price": "Paid", "rating": 4.6, "platform": "Windows", "level": "Intermediate", "website": "https://www.alteryx.com", "playstore": "", "description": "Automated analytical data preparation tool targeting enterprise processing units." },
+            { "id": 42, "field": "Data Science", "tool": "Ray Framework", "price": "Free", "rating": 4.7, "platform": "Linux / macOS / Python", "level": "Advanced", "website": "https://www.ray.io", "playstore": "", "description": "Open-source unified compute framework that makes it easy to scale machine learning and python tasks." },
+
+            // ==================== Web Development ====================
+            { "id": 43, "field": "Web Development", "tool": "GitHub Central", "price": "Free / Paid", "rating": 4.9, "platform": "Web / Desktop", "level": "Beginner", "website": "https://github.com", "playstore": "https://play.google.com/store/apps/details?id=com.github.android", "description": "Distributed architecture code cloud platform utilizing structural git protocols." },
+            { "id": 44, "field": "Web Development", "tool": "VS Code Matrix", "price": "Free", "rating": 4.7, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://code.visualstudio.com", "playstore": "", "description": "Extensible local micro-compiler core text formatting development setup." },
+            { "id": 45, "field": "Web Development", "tool": "Vercel Systems", "price": "Free / Paid", "rating": 4.8, "platform": "Web", "level": "Intermediate", "website": "https://vercel.com", "playstore": "", "description": "Asynchronous deployment hyper-cloud tailored toward single page frontends." },
+            { "id": 46, "field": "Web Development", "tool": "Supabase Serverless", "price": "Free / Paid", "rating": 4.7, "platform": "Web", "level": "Intermediate", "website": "https://supabase.com", "playstore": "", "description": "Open-source infrastructure provider housing direct relational Postgres operations structures." },
+            { "id": 47, "field": "Web Development", "tool": "Docker Engine", "price": "Free / Paid", "rating": 4.8, "platform": "Windows / Linux / macOS", "level": "Intermediate", "website": "https://www.docker.com", "playstore": "", "description": "Pack applications into completely isolated deployable container virtual blocks easily." },
+            { "id": 48, "field": "Web Development", "tool": "Kubernetes Pods", "price": "Free", "rating": 4.9, "platform": "Linux / Cloud", "level": "Advanced", "website": "https://kubernetes.io", "playstore": "", "description": "Production-grade automated system infrastructure to orchestrate container applications." },
+            { "id": 49, "field": "Web Development", "tool": "Postman Engine", "price": "Free / Paid", "rating": 4.6, "platform": "Windows / Linux / macOS / Web", "level": "Beginner", "website": "https://www.postman.com", "playstore": "", "description": "API platform configuration setup for building, testing, and routing REST APIs endpoints." },
+            { "id": 50, "field": "Web Development", "tool": "Firebase Node", "price": "Free / Paid", "rating": 4.6, "platform": "Web / Console", "level": "Beginner", "website": "https://firebase.google.com", "playstore": "", "description": "Google app development platform hosting backend parameters, DB storage nodes and analytic engines." },
+            { "id": 51, "field": "Web Development", "tool": "Netlify Deploy", "price": "Free / Paid", "rating": 4.7, "platform": "Web", "level": "Beginner", "website": "https://www.netlify.com", "playstore": "", "description": "Instantly deploy automated web frontends directly out of production Git repos paths." },
+            { "id": 52, "field": "Web Development", "tool": "MongoDB Atlas", "price": "Free / Paid", "rating": 4.6, "platform": "Web / Cloud", "level": "Intermediate", "website": "https://www.mongodb.com/atlas/cloud", "playstore": "", "description": "Fully managed global cloud document database structured for non-relational arrays objects." },
+            { "id": 53, "field": "Web Development", "tool": "Redis Matrix", "price": "Free / Paid", "rating": 4.7, "platform": "Linux / Cloud", "level": "Advanced", "website": "https://redis.io", "playstore": "", "description": "In-memory database caching broker architecture optimized for latency-critical deployments." },
+            { "id": 54, "field": "Web Development", "tool": "Node.js Engine", "price": "Free", "rating": 4.8, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://nodejs.org", "playstore": "", "description": "Open-source, cross-platform JavaScript runtime environment for backend development processing loops." },
+            { "id": 55, "field": "Web Development", "tool": "Strapi CMS Engine", "price": "Free / Paid", "rating": 4.5, "platform": "Web / Node", "level": "Intermediate", "website": "https://strapi.io", "playstore": "", "description": "Leading open-source headless CMS structuring customizable raw API layers natively." },
+            { "id": 56, "field": "Web Development", "tool": "Prisma ORM Node", "price": "Free", "rating": 4.7, "platform": "Node / TypeScript", "level": "Intermediate", "website": "https://www.prisma.io", "playstore": "", "description": "Next-generation relational database object-mapping layer built for Node.js engine structures." },
+            { "id": 57, "field": "Web Development", "tool": "AWS Console Cloud", "price": "Free / Paid", "rating": 4.8, "platform": "Web / iOS / Android", "level": "Advanced", "website": "https://aws.amazon.com", "playstore": "https://play.google.com/store/apps/details?id=com.amazon.aws.console", "description": "Amazon complex server farm infrastructure nodes network layout controllers." },
+            { "id": 58, "field": "Web Development", "tool": "Tailwind Labs", "price": "Free", "rating": 4.9, "platform": "Web", "level": "Beginner", "website": "https://tailwindcss.com", "playstore": "", "description": "A utility-first functional stylesheet framework setup for rapid web building blocks design." },
+            { "id": 59, "field": "Web Development", "tool": "Jenkins Automation", "price": "Free", "rating": 4.5, "platform": "Linux / Windows", "level": "Advanced", "website": "https://www.jenkins.io", "playstore": "", "description": "Leading open source continuous integration engine managing delivery pipelines routines." },
+            { "id": 60, "field": "Web Development", "tool": "Nginx Servers", "price": "Free", "rating": 4.7, "platform": "Linux", "level": "Advanced", "website": "https://nginx.org", "playstore": "", "description": "High performance edge reverse proxy server routing incoming application domain traffics." },
+            { "id": 61, "field": "Web Development", "tool": "Stack Overflow", "price": "Free", "rating": 4.7, "platform": "Web", "level": "Beginner", "website": "https://stackoverflow.com", "playstore": "", "description": "Public community platform for coding knowledge sharing and structural error bug patches." },
+            { "id": 62, "field": "Web Development", "tool": "Sentry Error Monitoring", "price": "Free / Paid", "rating": 4.6, "platform": "Web / SDK", "level": "Intermediate", "website": "https://sentry.io", "playstore": "", "description": "Application monitoring platform that helps developers trace bugs, track issues, and fix crashes in real-time." },
+
+            // ==================== UI/UX ====================
+            { "id": 63, "field": "UI/UX", "tool": "Figma Workspace", "price": "Free / Paid", "rating": 4.8, "platform": "Web / Windows / macOS", "level": "Beginner", "website": "https://www.figma.com", "playstore": "", "description": "Industry scale multiplayer scalar layout layout mapping design vector platform." },
+            { "id": 64, "field": "UI/UX", "tool": "Behance Network", "price": "Free", "rating": 4.5, "platform": "Web / iOS / Android", "level": "Beginner", "website": "https://www.behance.net", "playstore": "https://play.google.com/store/apps/details?id=com.behance.behance", "description": "Visual engineering design matrix displaying world interactive paradigms." },
+            { "id": 65, "field": "UI/UX", "tool": "Spline 3D Render", "price": "Free / Paid", "rating": 4.6, "platform": "Web / Windows / macOS", "level": "Intermediate", "website": "https://spline.design", "playstore": "", "description": "Realtime browser viewport 3D rendering setup for interaction models." },
+            { "id": 66, "field": "UI/UX", "tool": "ProtoPie Pro Studio", "price": "Free / Paid", "rating": 4.7, "platform": "Windows / macOS / iOS", "level": "Advanced", "website": "https://www.protopie.io", "playstore": "https://play.google.com/store/apps/details?id=io.protopie.companion", "description": "Sensory validation production testing layer for high fidelity device code mockups." },
+            { "id": 67, "field": "UI/UX", "tool": "Adobe Creative Cloud", "price": "Paid", "rating": 4.6, "platform": "Windows / macOS / iOS", "level": "Intermediate", "website": "https://www.adobe.com/creativecloud.html", "playstore": "https://play.google.com/store/apps/details?id=com.adobe.cc", "description": "Ecosystem of digital design software including Photoshop and vector production suites." },
+            { "id": 68, "field": "UI/UX", "tool": "Dribbble Arena", "price": "Free / Paid", "rating": 4.4, "platform": "Web", "level": "Beginner", "website": "https://dribbble.com", "playstore": "", "description": "Showcase platform serving as a source of digital layout concept blueprints exploration." },
+            { "id": 69, "field": "UI/UX", "tool": "Framer Canvas", "price": "Free / Paid", "rating": 4.7, "platform": "Web", "level": "Intermediate", "website": "https://www.framer.com", "playstore": "", "description": "Design tool that morphs static component assets into immediate interactive live react code sites." },
+            { "id": 70, "field": "UI/UX", "tool": "Sketch App Studio", "price": "Paid", "rating": 4.5, "platform": "macOS", "level": "Beginner", "website": "https://www.sketch.com", "playstore": "", "description": "The pioneer vector graphic engine utility dedicated strictly to operating systems layout map structures." },
+            { "id": 71, "field": "UI/UX", "tool": "InVision Central", "price": "Free / Paid", "rating": 4.3, "platform": "Web", "level": "Beginner", "website": "https://www.invisionapp.com", "playstore": "", "description": "Digital product design platform powering collaborative wireframe and layout systems workflows." },
+            { "id": 72, "field": "UI/UX", "tool": "Zeplin Hand-off", "price": "Free / Paid", "rating": 4.5, "platform": "Windows / macOS / Web", "level": "Intermediate", "website": "https://zeplin.io", "playstore": "", "description": "A specialized asset hand-off space bridging gaps between layout mockups and developers code blocks." },
+            { "id": 73, "field": "UI/UX", "tool": "Axure RP Pro", "price": "Paid", "rating": 4.4, "platform": "Windows / macOS", "level": "Advanced", "website": "https://www.axure.com", "playstore": "", "description": "High-powered platform for UX professionals to build highly functional interactive prototypes without coding." },
+            { "id": 74, "field": "UI/UX", "tool": "Marvel Prototyping", "price": "Free / Paid", "rating": 4.3, "platform": "Web / iOS / Android", "level": "Beginner", "website": "https://marvelapp.com", "playstore": "https://play.google.com/store/apps/details?id=com.marvelapp.marvel", "description": "All-in-one design platform turning sketches and image mockups into quick click-through app prototypes." },
+            { "id": 75, "field": "UI/UX", "tool": "Principle Vector", "price": "Paid", "rating": 4.5, "platform": "macOS / iOS", "level": "Intermediate", "website": "https://principleformac.com", "playstore": "", "description": "An interactive timeline engine making it easy to create animated and interactive user interface designs." },
+            { "id": 76, "field": "UI/UX", "tool": "Origami Studio", "price": "Free", "rating": 4.4, "platform": "macOS / iOS", "level": "Advanced", "website": "https://formidable.com/open-source/origami/", "playstore": "", "description": "A Facebook engineering tool built to prototype high fidelity UI interactions using node patch logic maps." },
+            { "id": 77, "field": "UI/UX", "tool": "Balsamiq Wireframes", "price": "Paid", "rating": 4.4, "platform": "Windows / macOS / Web", "level": "Beginner", "website": "https://balsamiq.com", "playstore": "", "description": "Rapid low-fidelity UI wireframing tool that reproduces the experience of sketching on a whiteboard." },
+            { "id": 78, "field": "UI/UX", "tool": "LottieFiles Core", "price": "Free / Paid", "rating": 4.7, "platform": "Web / iOS / Android", "level": "Intermediate", "website": "https://lottiefiles.com", "playstore": "https://play.google.com/store/apps/details?id=com.lottiefiles.app", "description": "Platform delivering ultra-lightweight dynamic vector animations configurations directly across apps viewports." },
+            { "id": 79, "field": "UI/UX", "tool": "Storybook Hub", "price": "Free", "rating": 4.7, "platform": "Node / React / Web", "level": "Advanced", "website": "https://storybook.js.org", "playstore": "", "description": "Open-source sandbox workspace specialized for building and testing UI components in isolation." },
+            { "id": 80, "field": "UI/UX", "tool": "Webflow Engine", "price": "Free / Paid", "rating": 4.6, "platform": "Web", "level": "Beginner", "website": "https://webflow.com", "playstore": "", "description": "Visual site development system transforming visual grids design work directly into semantic HTML/CSS structures." },
+            { "id": 81, "field": "UI/UX", "tool": "Miro Whiteboards", "price": "Free / Paid", "rating": 4.6, "platform": "Web / iOS / Android", "level": "Beginner", "website": "https://miro.com", "playstore": "https://play.google.com/store/apps/details?id=com.miro.apps.android", "description": "Multiplayer online collaborative whiteboard platform built to map structural user flows and design sprints maps." },
+            { "id": 82, "field": "UI/UX", "tool": "UserTesting Hub", "price": "Paid", "rating": 4.3, "platform": "Web", "level": "Advanced", "website": "https://www.usertesting.com", "playstore": "", "description": "Video response testing platform capturing real human insight telemetry parameters over interactive layouts." },
+
+            // ==================== Cyber Security ====================
+            { "id": 83, "field": "Cyber Security", "tool": "Burp Suite Proxy", "price": "Free / Paid", "rating": 4.6, "platform": "Windows / Linux / macOS", "level": "Intermediate", "website": "https://portswigger.net/burp", "playstore": "", "description": "Interception server tool for testing edge routing interface parameters safely." },
+            { "id": 84, "field": "Cyber Security", "tool": "Wireshark Core", "price": "Free", "rating": 4.7, "platform": "Windows / Linux / macOS", "level": "Intermediate", "website": "https://www.wireshark.org", "playstore": "", "description": "Microscopic frame parsing utility logging network layer connectivity protocols." },
+            { "id": 85, "field": "Cyber Security", "tool": "Kali Linux Engine", "price": "Free", "rating": 4.8, "platform": "OS / Bare Metal / VM", "level": "Beginner", "website": "https://www.kali.org", "playstore": "", "description": "Debian-based distribution platform loaded with standard testing binaries natively." },
+            { "id": 86, "field": "Cyber Security", "tool": "Hack The Box Labs", "price": "Free / Paid", "rating": 4.9, "platform": "Web", "level": "Advanced", "website": "https://www.hackthebox.com", "playstore": "", "description": "Gamified container systems containing complex network configurations to break open." },
+            { "id": 87, "field": "Cyber Security", "tool": "Nmap Scanner", "price": "Free", "rating": 4.8, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://nmap.org", "playstore": "", "description": "Free and open source utility network discovery auditor tool and port infrastructure mapping engine." },
+            { "id": 88, "field": "Cyber Security", "tool": "Metasploit Console", "price": "Free / Paid", "rating": 4.7, "platform": "Linux / Windows", "level": "Advanced", "website": "https://www.metasploit.com", "playstore": "", "description": "Validation framework providing direct code injection blueprints payloads to prove system bugs exploits safely." },
+            { "id": 89, "field": "Cyber Security", "tool": "Gidhra Decoder", "price": "Free", "rating": 4.7, "platform": "Windows / Linux / macOS", "level": "Advanced", "website": "https://ghidra-sre.org", "playstore": "", "description": "NSA developed reverse engineering framework software capable of decomposing binaries down to raw logic streams." },
+            { "id": 90, "field": "Cyber Security", "tool": "John the Ripper", "price": "Free", "rating": 4.5, "platform": "Linux / Windows / macOS", "level": "Intermediate", "website": "https://www.openwall.com/john/", "playstore": "", "description": "Fast password hash cracking tool detecting fragile credential algorithms layouts automatically." },
+            { "id": 91, "field": "Cyber Security", "tool": "OWASP ZAP Edge", "price": "Free", "rating": 4.5, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://www.zaproxy.org", "playstore": "", "description": "Open-source web application security scanner monitoring injection anomalies seamlessly." },
+            { "id": 92, "field": "Cyber Security", "tool": "Aircrack-ng Wireless", "price": "Free", "rating": 4.6, "platform": "Linux", "level": "Intermediate", "website": "https://www.aircrack-ng.org", "playstore": "", "description": "Complete suite of tools to assess WiFi network security focusing on monitoring and cracking actions protocols." },
+            { "id": 93, "field": "Cyber Security", "tool": "TryHackMe Classroom", "price": "Free / Paid", "rating": 4.8, "platform": "Web", "level": "Beginner", "website": "https://tryhackme.com", "playstore": "", "description": "Hands-on cyber security training platform using short interactive labs sandboxes layers." },
+            { "id": 94, "field": "Cyber Security", "tool": "Hashcat Utilities", "price": "Free", "rating": 4.7, "platform": "Linux / Windows / macOS", "level": "Advanced", "website": "https://hashcat.net/hashcat/", "playstore": "", "description": "World's fastest rule-based advanced processing credential recovery engine leveraging GPU matrices computing." },
+            { "id": 95, "field": "Cyber Security", "tool": "Autopsy Forensics", "price": "Free", "rating": 4.5, "platform": "Windows / Linux", "level": "Intermediate", "website": "https://www.autopsy.com", "playstore": "", "description": "Hard drive storage structural investigation platform uncovering dropped artifacts system tracking logs safely." },
+            { "id": 96, "field": "Cyber Security", "tool": "Snort Intrusion IDS", "price": "Free", "rating": 4.6, "platform": "Linux", "level": "Advanced", "website": "https://www.snort.org", "playstore": "", "description": "Open-source network intrusion prevention system parsing incoming telemetry lines packets filters arrays." },
+            { "id": 97, "field": "Cyber Security", "tool": "Splunk Enterprise", "price": "Free / Paid", "rating": 4.6, "platform": "Windows / Linux / Web", "level": "Intermediate", "website": "https://www.splunk.com", "playstore": "https://play.google.com/store/apps/details?id=com.splunk.android.splunkd", "description": "Analytical monitoring system parsing massive server machine logs data into alerts streams panels." },
+            { "id": 98, "field": "Cyber Security", "tool": "CyberChef Web Studio", "price": "Free", "rating": 4.9, "platform": "Web", "level": "Beginner", "website": "https://gchq.github.io/CyberChef/", "playstore": "", "description": "The Ultimate Web App kitchen knife utility to encode, decode, format data and run cryptos setups easily." },
+            { "id": 99, "field": "Cyber Security", "tool": "Hydra Network Login", "price": "Free", "rating": 4.5, "platform": "Linux", "level": "Intermediate", "website": "https://github.com/vanhauser-thc/thc-hydra", "playstore": "", "description": "A very fast network logon cracker which supports numerous communication network protocols." },
+            { "id": 100, "field": "Cyber Security", "tool": "Maltego Visual Graphs", "price": "Free / Paid", "rating": 4.6, "platform": "Windows / Linux / macOS", "level": "Advanced", "website": "https://www.maltego.com", "playstore": "", "description": "Open-source intelligence (OSINT) mapping and graphical link analysis tracker for security auditing data tracks." },
+            { "id": 101, "field": "Cyber Security", "tool": "Gobuster Directory", "price": "Free", "rating": 4.6, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://github.com/OJ/gobuster", "playstore": "", "description": "Tool used to brute-force URI directories, subdomains, and virtual hostnames setups fast natively." },
+            { "id": 102, "field": "Cyber Security", "tool": "Shodan IoT Radar", "price": "Free / Paid", "rating": 4.7, "platform": "Web", "level": "Intermediate", "website": "https://www.shodan.io", "playstore": "", "description": "Search engine for internet-connected tracking devices discovering network ports exposed arrays." }
+        ];
+
+        const domainRegistry = {
+            "AI & ML": { desc: "Deep Neuromorphic Processing networks, LLM Fine Tuning, Framework Arrays, and specialized hardware vector acceleration.", roadmap: "Math Fundamentals ➔ Python Scripts ➔ PyTorch Models ➔ Deployment Cloud Pipelines", icon: "fa-brain" },
+            "Data Science": { desc: "Big data parsing frameworks, warehousing matrices, exploratory analytics computations, and dashboards tracking operational indicators.", roadmap: "SQL Structuring ➔ Python Packages ➔ Visual Dashboards ➔ Cluster Compute Engine Scaling", icon: "fa-chart-pie" },
+            "Web Development": { desc: "Frontend modern compilation rendering pipelines, stateful storage systems, asynchronous servers, and scalable continuous deployment setups.", roadmap: "Core Languages (HTML/JS) ➔ Modern UI Libraries ➔ Relational Database Designs ➔ Cloud Network Actions Edge", icon: "fa-code" },
+            "UI/UX": { desc: "Visual user flow engineering, interactive layouts mapping, component frameworks styling guidelines, and device sensory testing deployment.", roadmap: "Typography Mapping ➔ Scalar Layout Arrays ➔ 3D Space Renderings ➔ Complex Prototyping Systems", icon: "fa-compass-drafting" },
+            "Cyber Security": { desc: "System defensive matrix testing methodologies, packet traffic auditing sequences, network packet analysis, and code vulnerability exploitation workflows.", roadmap: "Network Protocols ➔ Linux Terminal Command Systems ➔ Interception Proxies ➔ Exploitation Lab Sandbox Verification", icon: "fa-shield-halved" }
+        };
+
+        let selectedDomain = "AI & ML";
+        let favoriteToolsList = JSON.parse(localStorage.getItem('favArray')) || [];
+        let compareToolsList = [];
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.app-page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const target = isDark ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', target);
+            document.querySelector('.theme-toggle').innerHTML = target === 'dark' ? '<i class="fa-solid fa-sun"></i> Light Mode' : '<i class="fa-solid fa-moon"></i> Dark Mode';
+        }
+
+        function renderHomeTrending() {
+            const grid = document.getElementById('trendingHomeGrid');
+            const topFour = toolsDatabase.filter(t => t.rating >= 4.8).slice(0, 4);
+            
+            grid.innerHTML = topFour.map(item => `
+                <div class="card">
+                    <div>
+                        <div class="badges-wrapper"><span class="badge badge-trending"><i class="fa-solid fa-fire"></i> High Volume Trending</span></div>
+                        <h3 style="margin-bottom:5px;">${item.tool}</h3>
+                        <span style="font-size:0.75rem; background:var(--bg-color); padding:3px 6px; border-radius:4px;">${item.field}</span>
+                        <p style="font-size:0.88rem; margin-top:12px; line-height:1.4;">${item.description}</p>
+                    </div>
+                    <button onclick="openDomain('${item.field}')" style="margin-top:15px; background:var(--primary-color); border:none; color:white; padding:8px; border-radius:6px; font-weight:600; cursor:pointer;">Go to Ecosystem Domain</button>
+                </div>
+            `).join('');
+        }
+
+        function handleGlobalSearch(event) {
+            if (event.key === "Enter") {
+                const query = event.target.value.toLowerCase().trim();
+                if(!query) return;
+                const match = toolsDatabase.find(t => t.tool.toLowerCase().includes(query) || t.description.toLowerCase().includes(query));
+                if(match) {
+                    openDomain(match.field);
+                    document.getElementById('fieldSelect').value = match.field;
+                    applyFilters();
+                } else {
+                    alert("Tool engaiyum match aagala pa! Verify keyword structural layout.");
+                }
+            }
+        }
+
+        function openDomain(domainName) {
+            selectedDomain = domainName;
+            const data = domainRegistry[domainName];
+            
+            document.getElementById('domainTitle').innerText = domainName;
+            document.getElementById('domainDesc').innerText = data.desc;
+            document.getElementById('domainRoadmap').innerText = data.roadmap;
+            document.getElementById('domainHeroIcon').innerHTML = `<i class="fa-solid ${data.icon}"></i>`;
+            
+            navigateTo('domainPage');
+        }
+
+        function openToolsPageWithLevel(levelValue) {
+            document.getElementById('fieldSelect').value = selectedDomain;
+            document.getElementById('levelSelect').value = levelValue;
+            
+            document.getElementById('backToDomainBtn').onclick = () => { openDomain(selectedDomain); };
+            
+            applyFilters();
+            navigateTo('toolsPage');
+        }
+
+        function applyFilters() {
+            const field = document.getElementById('fieldSelect').value;
+            const level = document.getElementById('levelSelect').value;
+            const price = document.getElementById('priceSelect').value;
+            const platform = document.getElementById('platformSelect').value;
+            const rating = parseFloat(document.getElementById('ratingSelect').value) || 0;
+
+            document.getElementById('toolsPageHeading').innerText = `${field} Platform Engine Configurations`;
+
+            const parsed = toolsDatabase.filter(item => {
+                return item.field === field &&
+                       (level === "" || item.level === level) &&
+                       (price === "" || item.price.includes(price)) &&
+                       (platform === "" || item.platform.includes(platform)) &&
+                       (item.rating >= rating);
+            });
+
+            const grid = document.getElementById('mainToolsGrid');
+            grid.innerHTML = '';
+
+            if (parsed.length === 0) {
+                grid.innerHTML = `<p style="grid-column:1/-1; color:var(--text-muted); padding:20px;">No ecosystem blocks match active filter arrays.</p>`;
+                return;
+            }
+
+            parsed.forEach(item => {
+                const isFav = favoriteToolsList.includes(item.id) ? 'active' : '';
+                const isCompared = compareToolsList.some(c => c.id === item.id) ? 'checked' : '';
+                
+                let badgeGroup = '';
+                if (item.rating >= 4.8) badgeGroup += `<span class="badge badge-top-rated"><i class="fa-solid fa-star"></i> Top Rated Matrix</span>`;
+                if (item.level === 'Beginner') badgeGroup += `<span class="badge badge-beginner"><i class="fa-solid fa-bolt"></i> Beginner Recommended</span>`;
+                if (item.id % 3 === 0) badgeGroup += `<span class="badge badge-recommended"><i class="fa-solid fa-award"></i> Team Recommended</span>`;
+
+                const element = document.createElement('div');
+                element.className = 'card';
+                element.innerHTML = `
+                    <div>
+                        <div class="badges-wrapper">${badgeGroup}</div>
+                        <div class="card-header">
+                            <h3 style="font-size:1.25rem;">${item.tool}</h3>
+                            <div class="action-icons">
+                                <label style="font-size:0.75rem; display:flex; align-items:center; gap:3px; cursor:pointer">
+                                    <input type="checkbox" onchange="toggleCompareEntity(${item.id})" ${isCompared}> Compare
+                                </label>
+                                <button class="fav-btn ${isFav}" onclick="toggleFavoriteEntity(${item.id}, this)">
+                                    <i class="fa-solid fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-meta">
+                            <b>Complexity Level:</b> ${item.level} <br>
+                            <b>Rating Score:</b> ⭐ ${item.rating} <br>
+                            <b>Pricing Structure:</b> ${item.price} <br>
+                            <b>Runtime Platform:</b> ${item.platform}
+                        </div>
+                        <p style="font-size:0.9rem; line-height:1.4;">${item.description}</p>
+                    </div>
+                    <div class="card-links">
+                        <a href="${item.website}" target="_blank" class="btn-link btn-web"><i class="fa-solid fa-globe"></i> Visit Website</a>
+                        ${item.playstore ? `<a href="${item.playstore}" target="_blank" class="btn-link btn-play"><i class="fa-brands fa-google-play"></i> Mobile App</a>` : ''}
+                    </div>
+                `;
+                grid.appendChild(element);
+            });
+        }
+
+        function toggleFavoriteEntity(id, targetElement) {
+            if (favoriteToolsList.includes(id)) {
+                favoriteToolsList = favoriteToolsList.filter(item => item !== id);
+                targetElement.classList.remove('active');
+            } else {
+                favoriteToolsList.push(id);
+                targetElement.classList.add('active');
+            }
+            localStorage.setItem('favArray', JSON.stringify(favoriteToolsList));
+        }
+
+        function toggleCompareEntity(id) {
+            const objectMatch = toolsDatabase.find(t => t.id === id);
+            const trackingIndex = compareToolsList.findIndex(c => c.id === id);
+
+            if (trackingIndex > -1) {
+                compareToolsList.splice(trackingIndex, 1);
+            } else {
+                if (compareToolsList.length >= 3) {
+                    alert("Maximum 3 structural parameters dhaan pa clear screen comparison panna mudiyum!");
+                    applyFilters();
+                    return;
+                }
+                compareToolsList.push(objectMatch);
+            }
+            refreshCompareUI();
+        }
+
+        function refreshCompareUI() {
+            const block = document.getElementById('comparePanelList');
+            if (compareToolsList.length === 0) {
+                block.innerHTML = `No tools locked into comparison grid.`;
+                return;
+            }
+            block.innerHTML = compareToolsList.map(item => `
+                <div class="compare-item">
+                    <span><b>${item.tool}</b> (${item.rating}⭐)</span>
+                    <button style="background:none; border:none; color:#ef4444; cursor:pointer;" onclick="toggleCompareEntity(${item.id}); applyFilters();">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function executeCompareReport() {
+            if(compareToolsList.length === 0) {
+                alert("Tools select pannunga pa processing check panna!");
+                return;
+            }
+            let textOutput = "📊 INTEGRATED SPECIFICATIONS SNAPSHOT:\n\n";
+            compareToolsList.forEach(t => {
+                textOutput += `[${t.tool}] ➔ Score: ${t.rating} ⭐ | Pricing: ${t.price} | Target Scope: ${t.level} | Architecture Stack: ${t.platform}\n\n`;
+            });
+            alert(textOutput);
+        }
+
+        window.onload = () => {
+            renderHomeTrending();
+        };
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool Matrix Hub - Developer Ecosystem</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary-color: #4f46e5;
+            --accent-color: #06b6d4;
+            --hero-gradient: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --primary-color: #6366f1;
+            --hero-gradient: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.2s, border-color 0.2s; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: var(--bg-color); color: var(--text-color); padding-bottom: 50px; }
+        
+        /* Layout & Navigation */
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; background-color: var(--card-bg); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary-color); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .nav-actions { display: flex; align-items: center; gap: 15px; }
+        .theme-toggle { background: none; border: 1px solid var(--border-color); color: var(--text-color); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 600; }
+        
+        .app-page { display: none; padding: 25px 5%; animation: fadeIn 0.4s ease-in-out forwards; }
+        .app-page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* PAGE 1: HOME STYLING */
+        .hero-banner { background: var(--hero-gradient); color: white; padding: 60px 40px; border-radius: 20px; text-align: center; margin-bottom: 40px; position: relative; overflow: hidden; }
+        .hero-animation-mock { position: absolute; top:0; left:0; width:100%; height:100%; opacity:0.1; background: radial-gradient(circle, #fff 10%, transparent 11%); background-size: 20px 20px; animation: bannerMove 20s linear infinite; }
+        @keyframes bannerMove { from { background-position: 0 0; } to { background-position: 400px 400px; } }
+        .search-container { max-width: 600px; margin: 25px auto 0 auto; display: flex; gap: 10px; }
+        .search-bar { flex: 1; padding: 15px 20px; border-radius: 30px; border: none; outline: none; font-size: 1rem; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        
+        .section-title { font-size: 1.8rem; font-weight: 700; margin: 35px 0 20px 0; display: flex; align-items: center; gap: 10px; }
+        .domain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .domain-card { background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 25px; border-radius: 15px; text-align: center; cursor: pointer; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .domain-card:hover { transform: translateY(-5px); border-color: var(--primary-color); }
+        .domain-card i { font-size: 2.5rem; color: var(--primary-color); margin-bottom: 15px; }
+
+        /* PAGE 2: DOMAIN STYLING */
+        .domain-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; background-color: var(--card-bg); padding: 35px; border-radius: 20px; border: 1px solid var(--border-color); margin-bottom: 40px; }
+        .hero-img-mock { background: linear-gradient(45deg, #818cf8, #34d399); border-radius: 12px; min-height: 200px; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; }
+        .roadmap-box { background-color: var(--card-bg); border-left: 5px solid var(--accent-color); padding: 20px; border-radius: 0 15px 15px 0; margin-bottom: 35px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .level-deck { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .level-card { background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 25px; border-radius: 15px; cursor: pointer; text-align: left; position: relative; }
+        .level-card:hover { border-color: var(--accent-color); background: linear-gradient(to bottom right, var(--card-bg), var(--bg-color)); }
+        .level-card h3 { font-size: 1.4rem; color: var(--primary-color); margin-bottom: 10px; }
+
+        /* PAGE 3: TOOLS STYLING */
+        .tools-layout { display: grid; grid-template-columns: 1fr; gap: 25px; }
+        @media (min-width: 1024px) { .tools-layout { grid-template-columns: 3fr 1fr; } }
+        .filter-section { background-color: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 25px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; }
+        .filter-group { display: flex; flex-direction: column; gap: 6px; }
+        .filter-group label { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+        .filter-group select, .filter-group input { padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); background-color: var(--bg-color); color: var(--text-color); outline: none; }
+        
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .badges-wrapper { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+        .badge { font-size: 0.72rem; padding: 4px 8px; border-radius: 6px; font-weight: 700; color: #fff; display: inline-flex; align-items: center; gap: 4px; }
+        .badge-top-rated { background-color: #f59e0b; }
+        .badge-beginner { background-color: #3b82f6; }
+        .badge-recommended { background-color: #10b981; }
+        .badge-trending { background-color: #ef4444; }
+        
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .action-icons { display: flex; align-items: center; gap: 10px; }
+        .fav-btn { background: none; border: none; cursor: pointer; font-size: 1.2rem; color: var(--text-muted); }
+        .fav-btn.active { color: #e11d48; }
+        .card-meta { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.6; }
+        .card-links { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-link { padding: 8px 12px; border-radius: 6px; text-decoration: none; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; color: white; }
+        .btn-web { background-color: var(--primary-color); }
+        .btn-play { background-color: #22c55e; }
+
+        /* Compare Sidebar */
+        .compare-panel { background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 20px; border-radius: 12px; height: fit-content; position: sticky; top: 90px; }
+        .compare-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: 0.88rem; }
+        .compare-modal-btn { width: 100%; padding: 12px; background-color: var(--accent-color); color: white; border: none; border-radius: 8px; margin-top: 15px; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo" onclick="navigateTo('homePage')"><i class="fa-solid fa-cubes"></i> Tool Matrix Hub</div>
+        <div class="nav-actions">
+            <button class="theme-toggle" onclick="toggleTheme()"><i class="fa-solid fa-moon"></i> Dark Mode</button>
+        </div>
+    </nav>
+
+    <section id="homePage" class="app-page active">
+        <div class="hero-banner">
+            <div class="hero-animation-mock"></div>
+            <h1 style="font-size: 2.5rem; font-weight: 800;">Find the Best Developer Ecosystem Tools</h1>
+            <p style="margin-top: 10px; opacity: 0.9;">Direct specs, clear roadmap pipelines, and global rankings.</p>
+            <div class="search-container">
+                <input type="text" id="globalSearch" class="search-bar" placeholder="Search across 100+ tech stack tools directly..." onkeyup="handleGlobalSearch(event)">
+            </div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-layer-group"></i> Explore Main Tech Domains</h2>
+        <div class="domain-grid">
+            <div class="domain-card" onclick="openDomain('AI & ML')"><i class="fa-solid fa-brain"></i><h3>AI & ML</h3><p style="color:var(--text-muted); font-size:0.85rem; margin-top:5px;">Models, MLOps & Vector Databases</p></div>
+            <div class="domain-card" onclick="openDomain('Data Science')"><i class="fa-solid fa-chart-pie"></i><h3>Data Science</h3><p style="color:var(--text-muted); font-size:0.85rem; margin-top:5px;">Analytics, Warehousing & Spark Engine</p></div>
+            <div class="domain-card" onclick="openDomain('Web Development')"><i class="fa-solid fa-code"></i><h3>Web Dev</h3><p style="color:var(--text-muted); font-size:0.85rem; margin-top:5px;">Frameworks, Architecture & CMS</p></div>
+            <div class="domain-card" onclick="openDomain('UI/UX')"><i class="fa-solid fa-compass-drafting"></i><h3>UI/UX</h3><p style="color:var(--text-muted); font-size:0.85rem; margin-top:5px;">Prototyping, Vectors & Interaction</p></div>
+            <div class="domain-card" onclick="openDomain('Cyber Security')"><i class="fa-solid fa-shield-halved"></i><h3>Cyber Security</h3><p style="color:var(--text-muted); font-size:0.85rem; margin-top:5px;">Pen-testing, Network Security & Forensics</p></div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-fire"></i> Trending Global Top Ecosystem Picks</h2>
+        <div class="cards-grid" id="trendingHomeGrid"></div>
+    </section>
+
+    <section id="domainPage" class="app-page">
+        <div style="margin-bottom: 20px;"><button onclick="navigateTo('homePage')" style="background:none; border:none; color:var(--primary-color); cursor:pointer; font-weight:700;"><i class="fa-solid fa-arrow-left"></i> Back to Home</button></div>
+        
+        <div class="domain-hero">
+            <div>
+                <h1 id="domainTitle" style="font-size: 2.2rem; margin-bottom: 10px;">Domain</h1>
+                <p id="domainDesc" style="color: var(--text-muted); line-height: 1.6;">Description</p>
+            </div>
+            <div class="hero-img-mock" id="domainHeroIcon"><i class="fa-solid fa-rocket"></i></div>
+        </div>
+
+        <div class="roadmap-box">
+            <h3 style="margin-bottom: 8px;"><i class="fa-solid fa-map-signs"></i> Structured Beginner Pipeline Roadmap</h3>
+            <p id="domainRoadmap" style="font-size: 0.95rem; color: var(--text-muted);">Steps to execute mastering this career stream efficiently.</p>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-stairs"></i> Filter by Target Complexity Level</h2>
+        <div class="level-deck">
+            <div class="level-card" onclick="openToolsPageWithLevel('Beginner')"><h3>Beginner Stack</h3><p style="color:var(--text-muted)">Essential entry-level utility packages, IDE extensions, and GUI platforms.</p><span style="position:absolute; bottom:15px; right:20px; color:var(--accent-color)"><i class="fa-solid fa-circle-arrow-right"></i></span></div>
+            <div class="level-card" onclick="openToolsPageWithLevel('Intermediate')"><h3>Intermediate Stack</h3><p style="color:var(--text-muted)">Production grade platforms, server operations components, and SDK networks.</p><span style="position:absolute; bottom:15px; right:20px; color:var(--accent-color)"><i class="fa-solid fa-circle-arrow-right"></i></span></div>
+            <div class="level-card" onclick="openToolsPageWithLevel('Advanced')"><h3>Advanced Ecosystem</h3><p style="color:var(--text-muted)">Deep architectural orchestration engines, complex binary compilers, and cloud pipelines.</p><span style="position:absolute; bottom:15px; right:20px; color:var(--accent-color)"><i class="fa-solid fa-circle-arrow-right"></i></span></div>
+        </div>
+    </section>
+
+    <section id="toolsPage" class="app-page">
+        <div style="margin-bottom: 20px;"><button id="backToDomainBtn" style="background:none; border:none; color:var(--primary-color); cursor:pointer; font-weight:700;"><i class="fa-solid fa-arrow-left"></i> Back to Domain</button></div>
+
+        <h1 id="toolsPageHeading" style="margin-bottom: 25px;">Engine Blocks Available</h1>
+
+        <div class="filter-section">
+            <div class="filter-group"><label>Field Sector</label><select id="fieldSelect" onchange="applyFilters()"><option value="AI & ML">AI & ML</option><option value="Data Science">Data Science</option><option value="Web Development">Web Development</option><option value="UI/UX">UI/UX</option><option value="Cyber Security">Cyber Security</option></select></div>
+            <div class="filter-group"><label>Skill Level</label><select id="levelSelect" onchange="applyFilters()"><option value="">All Complexity Levels</option><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option></select></div>
+            <div class="filter-group"><label>Pricing Spectrum</label><select id="priceSelect" onchange="applyFilters()"><option value="">All Pricing Tiers</option><option value="Free">Free Distribution</option><option value="Paid">Commercial / Paid</option><option value="Free / Paid">Freemium Model</option></select></div>
+            <div class="filter-group"><label>OS/Runtime Platform</label><select id="platformSelect" onchange="applyFilters()"><option value="">All Formats</option><option value="Web">Web Engine</option><option value="Windows">Windows System</option><option value="Linux">Linux Kernel</option><option value="macOS">macOS Matrix</option></select></div>
+            <div class="filter-group"><label>Minimum Rating</label><input type="number" id="ratingSelect" step="0.1" min="0" max="5" placeholder="e.g. 4.6" oninput="applyFilters()"></div>
+        </div>
+
+        <div class="tools-layout">
+            <main class="cards-grid" id="mainToolsGrid"></main>
+            <aside class="compare-panel">
+                <h3><i class="fa-solid fa-code-compare"></i> Engine Matrix Comparison</h3>
+                <div id="comparePanelList" style="margin-top: 15px; color: var(--text-muted); font-size: 0.88rem;">No tools locked into comparison grid.</div>
+                <button class="compare-modal-btn" onclick="executeCompareReport()">Compare Specs Summary</button>
+            </aside>
+        </div>
+    </section>
+
+    <script>
+        // Comprehensive Integrated Matrix Framework Configurations (100+ Unique Tools)
+        const toolsDatabase = [
+            // ==================== AI & ML ====================
+            { "id": 1, "field": "AI & ML", "tool": "Hugging Face", "price": "Free / Paid", "rating": 4.8, "platform": "Web", "level": "Intermediate", "website": "https://huggingface.co", "playstore": "", "description": "Hub for open-source AI models, neural datasets, and compute configurations." },
+            { "id": 2, "field": "AI & ML", "tool": "PyTorch Core", "price": "Free", "rating": 4.9, "platform": "Windows / Linux / macOS", "level": "Advanced", "website": "https://pytorch.org", "playstore": "", "description": "Popular industrial tensor computing deep learning framework from Meta AI." },
+            { "id": 3, "field": "AI & ML", "tool": "OpenAI API", "price": "Paid", "rating": 4.8, "platform": "Web / API", "level": "Beginner", "website": "https://openai.com/api", "playstore": "", "description": "Programmatic direct integration layer for high intelligence GPT arrays." },
+            { "id": 4, "field": "AI & ML", "tool": "Claude AI", "price": "Free / Paid", "rating": 4.8, "platform": "Web / iOS / Android", "level": "Beginner", "website": "https://claude.ai", "playstore": "https://play.google.com/store/apps/details?id=com.anthropic.claude", "description": "Advanced contextual reasoning model engine optimized for code execution workflows." },
+            { "id": 5, "field": "AI & ML", "tool": "TensorFlow", "price": "Free", "rating": 4.7, "platform": "Windows / Linux / macOS", "level": "Intermediate", "website": "https://www.tensorflow.org", "playstore": "", "description": "Google's end-to-end open source platform for machine learning automation pipelines." },
+            { "id": 6, "field": "AI & ML", "tool": "Keras API", "price": "Free", "rating": 4.6, "platform": "Web / Python", "level": "Beginner", "website": "https://keras.io", "playstore": "", "description": "High-level deep learning API designed for human beings and fast experimentation." },
+            { "id": 7, "field": "AI & ML", "tool": "Pinecone DB", "price": "Free / Paid", "rating": 4.7, "platform": "Web / Cloud", "level": "Intermediate", "website": "https://www.pinecone.io", "playstore": "", "description": "Managed vector database cloud optimized specifically for semantic LLM search graphs." },
+            { "id": 8, "field": "AI & ML", "tool": "Weights & Biases", "price": "Free / Paid", "rating": 4.6, "platform": "Web / Python", "level": "Advanced", "website": "https://wandb.ai", "playstore": "", "description": "Developer tools for tracking machine learning experiments and dataset version controls." },
+            { "id": 9, "field": "AI & ML", "tool": "LangChain Stack", "price": "Free", "rating": 4.7, "platform": "Web / API", "level": "Intermediate", "website": "https://www.langchain.com", "playstore": "", "description": "Framework designed to simplify building applications using large language models." },
+            { "id": 10, "field": "AI & ML", "tool": "Google Colab", "price": "Free / Paid", "rating": 4.8, "platform": "Web", "level": "Beginner", "website": "https://colab.research.google.com", "playstore": "", "description": "Cloud-based hosted Jupyter notebook system giving free access to GPU instances." },
+            { "id": 11, "field": "AI & ML", "tool": "Replicate Hub", "price": "Paid", "rating": 4.5, "platform": "Web / API", "level": "Beginner", "website": "https://replicate.com", "playstore": "", "description": "Run open-source machine learning models with a cloud API wrapper setup safely." },
+            { "id": 12, "field": "AI & ML", "tool": "Chroma DB", "price": "Free", "rating": 4.6, "platform": "Linux / macOS / Python", "level": "Beginner", "website": "https://www.trychroma.com", "playstore": "", "description": "The open-source embedding database engine built for AI agentic workflows." },
+            { "id": 13, "field": "AI & ML", "tool": "LlamaIndex Engine", "price": "Free", "rating": 4.7, "platform": "Web / API", "level": "Intermediate", "website": "https://www.llamaindex.ai", "playstore": "", "description": "Data framework for LLM applications to ingest, structure, and query private data logs." },
+            { "id": 14, "field": "AI & ML", "tool": "Milvus Vector DB", "price": "Free", "rating": 4.6, "platform": "Linux / Cloud", "level": "Advanced", "website": "https://milvus.io", "playstore": "", "description": "Highly scalable open-source vector database built for massive enterprise analytics query pipelines." },
+            { "id": 15, "field": "AI & ML", "tool": "Scikit-Learn", "price": "Free", "rating": 4.8, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://scikit-learn.org", "playstore": "", "description": "Simple and efficient tools for predictive data analysis and classical machine learning paradigms." },
+            { "id": 16, "field": "AI & ML", "tool": "MLflow Studio", "price": "Free", "rating": 4.5, "platform": "Web / Python", "level": "Intermediate", "website": "https://mlflow.org", "playstore": "", "description": "Open source platform dedicated to managing the end-to-end machine learning lifecycle streams." },
+            { "id": 17, "field": "AI & ML", "tool": "Ollama Local", "price": "Free", "rating": 4.8, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://ollama.com", "playstore": "", "description": "Get up and running with large language models locally on your system hardware node." },
+            { "id": 18, "field": "AI & ML", "tool": "Kubeflow Node", "price": "Free", "rating": 4.5, "platform": "Linux / Cloud", "level": "Advanced", "website": "https://www.kubeflow.org", "playstore": "", "description": "The Machine Learning Toolkit dedicated to orchestrating pipelines over Kubernetes containers." },
+            { "id": 19, "field": "AI & ML", "tool": "vLLM Engine", "price": "Free", "rating": 4.9, "platform": "Linux", "level": "Advanced", "website": "https://github.com/vllm-project/vllm", "playstore": "", "description": "A high-throughput and memory-efficient LLM serving engine using PagedAttention layers." },
+            { "id": 20, "field": "AI & ML", "tool": "Streamlit Apps", "price": "Free / Paid", "rating": 4.7, "platform": "Web", "level": "Beginner", "website": "https://streamlit.io", "playstore": "", "description": "Faster way to build and share interactive machine learning layout data apps in Python." },
+            { "id": 21, "field": "AI & ML", "tool": "Anyscale Platform", "price": "Paid", "rating": 4.6, "platform": "Web / Cloud", "level": "Advanced", "website": "https://www.anyscale.com", "playstore": "", "description": "Production Ray ecosystem infrastructure to scale AI applications and model trainings easily." },
+
+            // ==================== Data Science ====================
+            { "id": 22, "field": "Data Science", "tool": "Kaggle Hub", "price": "Free", "rating": 4.8, "platform": "Web", "level": "Beginner", "website": "https://www.kaggle.com", "playstore": "", "description": "Global competition node offering raw data sheets and cloud notebook instances." },
+            { "id": 23, "field": "Data Science", "tool": "Jupyter Compute", "price": "Free", "rating": 4.7, "platform": "Web / Desktop", "level": "Beginner", "website": "https://jupyter.org", "playstore": "", "description": "Interactive workspace for exploratory computing pipelines and data cleaning scripts." },
+            { "id": 24, "field": "Data Science", "tool": "Power BI Engine", "price": "Free / Paid", "rating": 4.5, "platform": "Windows / Web", "level": "Intermediate", "website": "https://powerbi.microsoft.com", "playstore": "https://play.google.com/store/apps/details?id=com.microsoft.microsoftpowerbi", "description": "Microsoft automated analytical data reporting array mapping." },
+            { "id": 25, "field": "Data Science", "tool": "Databricks Cloud", "price": "Paid", "rating": 4.6, "platform": "Web / Cloud", "level": "Advanced", "website": "https://www.databricks.com", "playstore": "", "description": "Unified scalable analysis cloud matrix operating over managed Apache Spark clusters." },
+            { "id": 26, "field": "Data Science", "tool": "Apache Hadoop Core", "price": "Free", "rating": 4.6, "platform": "Linux", "level": "Advanced", "website": "https://hadoop.apache.org", "playstore": "", "description": "Framework that allows for the distributed processing of large datasets across computer clusters." },
+            { "id": 27, "field": "Data Science", "tool": "Apache Spark Engine", "price": "Free", "rating": 4.8, "platform": "Windows / Linux / macOS", "level": "Advanced", "website": "https://spark.apache.org", "playstore": "", "description": "Lightning-fast unified analytics system for large-scale data computing actions." },
+            { "id": 28, "field": "Data Science", "tool": "Anaconda Suite", "price": "Free / Paid", "rating": 4.6, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://www.anaconda.com", "playstore": "", "description": "The enterprise standard data science package manager engine setup for Python ecosystem." },
+            { "id": 29, "field": "Data Science", "tool": "Tableau Server", "price": "Paid", "rating": 4.7, "platform": "Windows / macOS / Web", "level": "Intermediate", "website": "https://www.tableau.com", "playstore": "https://play.google.com/store/apps/details?id=com.Tableau.TableauApp", "description": "Visual analytics platform transforming operational telemetry sheets into rich dynamic dashboards." },
+            { "id": 30, "field": "Data Science", "tool": "Pandas Framework", "price": "Free", "rating": 4.9, "platform": "Python", "level": "Beginner", "website": "https://pandas.pydata.org", "playstore": "", "description": "Fast, powerful, flexible and easy to use open source data analysis structures tool." },
+            { "id": 31, "field": "Data Science", "tool": "NumPy Toolkit", "price": "Free", "rating": 4.8, "platform": "Python", "level": "Beginner", "website": "https://numpy.org", "playstore": "", "description": "The fundamental library system for scientific computing with multi-dimensional matrix structures." },
+            { "id": 32, "field": "Data Science", "tool": "Dask Clusters", "price": "Free", "rating": 4.5, "platform": "Python / Cloud", "level": "Intermediate", "website": "https://www.dask.org", "playstore": "", "description": "Scale Python code natively across multiple cloud computing nodes effortlessly." },
+            { "id": 33, "field": "Data Science", "tool": "Apache Airflow WMS", "price": "Free", "rating": 4.6, "platform": "Linux / Docker", "level": "Advanced", "website": "https://airflow.apache.org", "playstore": "", "description": "Platform created to programmatically author, schedule and monitor analytical workflows arrays." },
+            { "id": 34, "field": "Data Science", "tool": "Snowflake Warehouse", "price": "Paid", "rating": 4.7, "platform": "Web / Cloud", "level": "Intermediate", "website": "https://www.snowflake.com", "playstore": "", "description": "Cloud-based data storage and analytics platform offering instant relational scaling engine." },
+            { "id": 35, "field": "Data Science", "tool": "SQL Server Studio", "price": "Free / Paid", "rating": 4.5, "platform": "Windows", "level": "Beginner", "website": "https://learn.microsoft.com/en-us/sql/ssms/download-sql-server-management-studio-ssms", "playstore": "", "description": "Integrated database management environment for config actions over SQL systems." },
+            { "id": 36, "field": "Data Science", "tool": "Grafana Monitor", "price": "Free / Paid", "rating": 4.7, "platform": "Linux / Windows / Web", "level": "Intermediate", "website": "https://grafana.com", "playstore": "", "description": "The open observability platform for tracking real-time server query analytics data metrics." },
+            { "id": 37, "field": "Data Science", "tool": "Prometheus Metrics", "price": "Free", "rating": 4.6, "platform": "Linux / Cloud", "level": "Advanced", "website": "https://prometheus.io", "playstore": "", "description": "Open-source monitoring system with a time-series structural data model engine." },
+            { "id": 38, "field": "Data Science", "tool": "Polars Library", "price": "Free", "rating": 4.8, "platform": "Rust / Python", "level": "Intermediate", "website": "https://pola.rs", "playstore": "", "description": "Blazingly fast DataFrame library implemented in Rust programming engine natively." },
+            { "id": 39, "field": "Data Science", "tool": "RapidMiner GUI", "price": "Free / Paid", "rating": 4.4, "platform": "Windows / macOS / Linux", "level": "Beginner", "website": "https://rapidminer.com", "playstore": "", "description": "Visual data science platform for data prep, machine learning, and predictive model designs." },
+            { "id": 40, "field": "Data Science", "tool": "KNIME Analytics", "price": "Free", "rating": 4.5, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://www.knime.com", "playstore": "", "description": "Open source drag-and-drop platform for data integration and automated workflow building blocks." },
+            { "id": 41, "field": "Data Science", "tool": "Alteryx Designer", "price": "Paid", "rating": 4.6, "platform": "Windows", "level": "Intermediate", "website": "https://www.alteryx.com", "playstore": "", "description": "Automated analytical data preparation tool targeting enterprise processing units." },
+            { "id": 42, "field": "Data Science", "tool": "Ray Framework", "price": "Free", "rating": 4.7, "platform": "Linux / macOS / Python", "level": "Advanced", "website": "https://www.ray.io", "playstore": "", "description": "Open-source unified compute framework that makes it easy to scale machine learning and python tasks." },
+
+            // ==================== Web Development ====================
+            { "id": 43, "field": "Web Development", "tool": "GitHub Central", "price": "Free / Paid", "rating": 4.9, "platform": "Web / Desktop", "level": "Beginner", "website": "https://github.com", "playstore": "https://play.google.com/store/apps/details?id=com.github.android", "description": "Distributed architecture code cloud platform utilizing structural git protocols." },
+            { "id": 44, "field": "Web Development", "tool": "VS Code Matrix", "price": "Free", "rating": 4.7, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://code.visualstudio.com", "playstore": "", "description": "Extensible local micro-compiler core text formatting development setup." },
+            { "id": 45, "field": "Web Development", "tool": "Vercel Systems", "price": "Free / Paid", "rating": 4.8, "platform": "Web", "level": "Intermediate", "website": "https://vercel.com", "playstore": "", "description": "Asynchronous deployment hyper-cloud tailored toward single page frontends." },
+            { "id": 46, "field": "Web Development", "tool": "Supabase Serverless", "price": "Free / Paid", "rating": 4.7, "platform": "Web", "level": "Intermediate", "website": "https://supabase.com", "playstore": "", "description": "Open-source infrastructure provider housing direct relational Postgres operations structures." },
+            { "id": 47, "field": "Web Development", "tool": "Docker Engine", "price": "Free / Paid", "rating": 4.8, "platform": "Windows / Linux / macOS", "level": "Intermediate", "website": "https://www.docker.com", "playstore": "", "description": "Pack applications into completely isolated deployable container virtual blocks easily." },
+            { "id": 48, "field": "Web Development", "tool": "Kubernetes Pods", "price": "Free", "rating": 4.9, "platform": "Linux / Cloud", "level": "Advanced", "website": "https://kubernetes.io", "playstore": "", "description": "Production-grade automated system infrastructure to orchestrate container applications." },
+            { "id": 49, "field": "Web Development", "tool": "Postman Engine", "price": "Free / Paid", "rating": 4.6, "platform": "Windows / Linux / macOS / Web", "level": "Beginner", "website": "https://www.postman.com", "playstore": "", "description": "API platform configuration setup for building, testing, and routing REST APIs endpoints." },
+            { "id": 50, "field": "Web Development", "tool": "Firebase Node", "price": "Free / Paid", "rating": 4.6, "platform": "Web / Console", "level": "Beginner", "website": "https://firebase.google.com", "playstore": "", "description": "Google app development platform hosting backend parameters, DB storage nodes and analytic engines." },
+            { "id": 51, "field": "Web Development", "tool": "Netlify Deploy", "price": "Free / Paid", "rating": 4.7, "platform": "Web", "level": "Beginner", "website": "https://www.netlify.com", "playstore": "", "description": "Instantly deploy automated web frontends directly out of production Git repos paths." },
+            { "id": 52, "field": "Web Development", "tool": "MongoDB Atlas", "price": "Free / Paid", "rating": 4.6, "platform": "Web / Cloud", "level": "Intermediate", "website": "https://www.mongodb.com/atlas/cloud", "playstore": "", "description": "Fully managed global cloud document database structured for non-relational arrays objects." },
+            { "id": 53, "field": "Web Development", "tool": "Redis Matrix", "price": "Free / Paid", "rating": 4.7, "platform": "Linux / Cloud", "level": "Advanced", "website": "https://redis.io", "playstore": "", "description": "In-memory database caching broker architecture optimized for latency-critical deployments." },
+            { "id": 54, "field": "Web Development", "tool": "Node.js Engine", "price": "Free", "rating": 4.8, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://nodejs.org", "playstore": "", "description": "Open-source, cross-platform JavaScript runtime environment for backend development processing loops." },
+            { "id": 55, "field": "Web Development", "tool": "Strapi CMS Engine", "price": "Free / Paid", "rating": 4.5, "platform": "Web / Node", "level": "Intermediate", "website": "https://strapi.io", "playstore": "", "description": "Leading open-source headless CMS structuring customizable raw API layers natively." },
+            { "id": 56, "field": "Web Development", "tool": "Prisma ORM Node", "price": "Free", "rating": 4.7, "platform": "Node / TypeScript", "level": "Intermediate", "website": "https://www.prisma.io", "playstore": "", "description": "Next-generation relational database object-mapping layer built for Node.js engine structures." },
+            { "id": 57, "field": "Web Development", "tool": "AWS Console Cloud", "price": "Free / Paid", "rating": 4.8, "platform": "Web / iOS / Android", "level": "Advanced", "website": "https://aws.amazon.com", "playstore": "https://play.google.com/store/apps/details?id=com.amazon.aws.console", "description": "Amazon complex server farm infrastructure nodes network layout controllers." },
+            { "id": 58, "field": "Web Development", "tool": "Tailwind Labs", "price": "Free", "rating": 4.9, "platform": "Web", "level": "Beginner", "website": "https://tailwindcss.com", "playstore": "", "description": "A utility-first functional stylesheet framework setup for rapid web building blocks design." },
+            { "id": 59, "field": "Web Development", "tool": "Jenkins Automation", "price": "Free", "rating": 4.5, "platform": "Linux / Windows", "level": "Advanced", "website": "https://www.jenkins.io", "playstore": "", "description": "Leading open source continuous integration engine managing delivery pipelines routines." },
+            { "id": 60, "field": "Web Development", "tool": "Nginx Servers", "price": "Free", "rating": 4.7, "platform": "Linux", "level": "Advanced", "website": "https://nginx.org", "playstore": "", "description": "High performance edge reverse proxy server routing incoming application domain traffics." },
+            { "id": 61, "field": "Web Development", "tool": "Stack Overflow", "price": "Free", "rating": 4.7, "platform": "Web", "level": "Beginner", "website": "https://stackoverflow.com", "playstore": "", "description": "Public community platform for coding knowledge sharing and structural error bug patches." },
+            { "id": 62, "field": "Web Development", "tool": "Sentry Error Monitoring", "price": "Free / Paid", "rating": 4.6, "platform": "Web / SDK", "level": "Intermediate", "website": "https://sentry.io", "playstore": "", "description": "Application monitoring platform that helps developers trace bugs, track issues, and fix crashes in real-time." },
+
+            // ==================== UI/UX ====================
+            { "id": 63, "field": "UI/UX", "tool": "Figma Workspace", "price": "Free / Paid", "rating": 4.8, "platform": "Web / Windows / macOS", "level": "Beginner", "website": "https://www.figma.com", "playstore": "", "description": "Industry scale multiplayer scalar layout layout mapping design vector platform." },
+            { "id": 64, "field": "UI/UX", "tool": "Behance Network", "price": "Free", "rating": 4.5, "platform": "Web / iOS / Android", "level": "Beginner", "website": "https://www.behance.net", "playstore": "https://play.google.com/store/apps/details?id=com.behance.behance", "description": "Visual engineering design matrix displaying world interactive paradigms." },
+            { "id": 65, "field": "UI/UX", "tool": "Spline 3D Render", "price": "Free / Paid", "rating": 4.6, "platform": "Web / Windows / macOS", "level": "Intermediate", "website": "https://spline.design", "playstore": "", "description": "Realtime browser viewport 3D rendering setup for interaction models." },
+            { "id": 66, "field": "UI/UX", "tool": "ProtoPie Pro Studio", "price": "Free / Paid", "rating": 4.7, "platform": "Windows / macOS / iOS", "level": "Advanced", "website": "https://www.protopie.io", "playstore": "https://play.google.com/store/apps/details?id=io.protopie.companion", "description": "Sensory validation production testing layer for high fidelity device code mockups." },
+            { "id": 67, "field": "UI/UX", "tool": "Adobe Creative Cloud", "price": "Paid", "rating": 4.6, "platform": "Windows / macOS / iOS", "level": "Intermediate", "website": "https://www.adobe.com/creativecloud.html", "playstore": "https://play.google.com/store/apps/details?id=com.adobe.cc", "description": "Ecosystem of digital design software including Photoshop and vector production suites." },
+            { "id": 68, "field": "UI/UX", "tool": "Dribbble Arena", "price": "Free / Paid", "rating": 4.4, "platform": "Web", "level": "Beginner", "website": "https://dribbble.com", "playstore": "", "description": "Showcase platform serving as a source of digital layout concept blueprints exploration." },
+            { "id": 69, "field": "UI/UX", "tool": "Framer Canvas", "price": "Free / Paid", "rating": 4.7, "platform": "Web", "level": "Intermediate", "website": "https://www.framer.com", "playstore": "", "description": "Design tool that morphs static component assets into immediate interactive live react code sites." },
+            { "id": 70, "field": "UI/UX", "tool": "Sketch App Studio", "price": "Paid", "rating": 4.5, "platform": "macOS", "level": "Beginner", "website": "https://www.sketch.com", "playstore": "", "description": "The pioneer vector graphic engine utility dedicated strictly to operating systems layout map structures." },
+            { "id": 71, "field": "UI/UX", "tool": "InVision Central", "price": "Free / Paid", "rating": 4.3, "platform": "Web", "level": "Beginner", "website": "https://www.invisionapp.com", "playstore": "", "description": "Digital product design platform powering collaborative wireframe and layout systems workflows." },
+            { "id": 72, "field": "UI/UX", "tool": "Zeplin Hand-off", "price": "Free / Paid", "rating": 4.5, "platform": "Windows / macOS / Web", "level": "Intermediate", "website": "https://zeplin.io", "playstore": "", "description": "A specialized asset hand-off space bridging gaps between layout mockups and developers code blocks." },
+            { "id": 73, "field": "UI/UX", "tool": "Axure RP Pro", "price": "Paid", "rating": 4.4, "platform": "Windows / macOS", "level": "Advanced", "website": "https://www.axure.com", "playstore": "", "description": "High-powered platform for UX professionals to build highly functional interactive prototypes without coding." },
+            { "id": 74, "field": "UI/UX", "tool": "Marvel Prototyping", "price": "Free / Paid", "rating": 4.3, "platform": "Web / iOS / Android", "level": "Beginner", "website": "https://marvelapp.com", "playstore": "https://play.google.com/store/apps/details?id=com.marvelapp.marvel", "description": "All-in-one design platform turning sketches and image mockups into quick click-through app prototypes." },
+            { "id": 75, "field": "UI/UX", "tool": "Principle Vector", "price": "Paid", "rating": 4.5, "platform": "macOS / iOS", "level": "Intermediate", "website": "https://principleformac.com", "playstore": "", "description": "An interactive timeline engine making it easy to create animated and interactive user interface designs." },
+            { "id": 76, "field": "UI/UX", "tool": "Origami Studio", "price": "Free", "rating": 4.4, "platform": "macOS / iOS", "level": "Advanced", "website": "https://formidable.com/open-source/origami/", "playstore": "", "description": "A Facebook engineering tool built to prototype high fidelity UI interactions using node patch logic maps." },
+            { "id": 77, "field": "UI/UX", "tool": "Balsamiq Wireframes", "price": "Paid", "rating": 4.4, "platform": "Windows / macOS / Web", "level": "Beginner", "website": "https://balsamiq.com", "playstore": "", "description": "Rapid low-fidelity UI wireframing tool that reproduces the experience of sketching on a whiteboard." },
+            { "id": 78, "field": "UI/UX", "tool": "LottieFiles Core", "price": "Free / Paid", "rating": 4.7, "platform": "Web / iOS / Android", "level": "Intermediate", "website": "https://lottiefiles.com", "playstore": "https://play.google.com/store/apps/details?id=com.lottiefiles.app", "description": "Platform delivering ultra-lightweight dynamic vector animations configurations directly across apps viewports." },
+            { "id": 79, "field": "UI/UX", "tool": "Storybook Hub", "price": "Free", "rating": 4.7, "platform": "Node / React / Web", "level": "Advanced", "website": "https://storybook.js.org", "playstore": "", "description": "Open-source sandbox workspace specialized for building and testing UI components in isolation." },
+            { "id": 80, "field": "UI/UX", "tool": "Webflow Engine", "price": "Free / Paid", "rating": 4.6, "platform": "Web", "level": "Beginner", "website": "https://webflow.com", "playstore": "", "description": "Visual site development system transforming visual grids design work directly into semantic HTML/CSS structures." },
+            { "id": 81, "field": "UI/UX", "tool": "Miro Whiteboards", "price": "Free / Paid", "rating": 4.6, "platform": "Web / iOS / Android", "level": "Beginner", "website": "https://miro.com", "playstore": "https://play.google.com/store/apps/details?id=com.miro.apps.android", "description": "Multiplayer online collaborative whiteboard platform built to map structural user flows and design sprints maps." },
+            { "id": 82, "field": "UI/UX", "tool": "UserTesting Hub", "price": "Paid", "rating": 4.3, "platform": "Web", "level": "Advanced", "website": "https://www.usertesting.com", "playstore": "", "description": "Video response testing platform capturing real human insight telemetry parameters over interactive layouts." },
+
+            // ==================== Cyber Security ====================
+            { "id": 83, "field": "Cyber Security", "tool": "Burp Suite Proxy", "price": "Free / Paid", "rating": 4.6, "platform": "Windows / Linux / macOS", "level": "Intermediate", "website": "https://portswigger.net/burp", "playstore": "", "description": "Interception server tool for testing edge routing interface parameters safely." },
+            { "id": 84, "field": "Cyber Security", "tool": "Wireshark Core", "price": "Free", "rating": 4.7, "platform": "Windows / Linux / macOS", "level": "Intermediate", "website": "https://www.wireshark.org", "playstore": "", "description": "Microscopic frame parsing utility logging network layer connectivity protocols." },
+            { "id": 85, "field": "Cyber Security", "tool": "Kali Linux Engine", "price": "Free", "rating": 4.8, "platform": "OS / Bare Metal / VM", "level": "Beginner", "website": "https://www.kali.org", "playstore": "", "description": "Debian-based distribution platform loaded with standard testing binaries natively." },
+            { "id": 86, "field": "Cyber Security", "tool": "Hack The Box Labs", "price": "Free / Paid", "rating": 4.9, "platform": "Web", "level": "Advanced", "website": "https://www.hackthebox.com", "playstore": "", "description": "Gamified container systems containing complex network configurations to break open." },
+            { "id": 87, "field": "Cyber Security", "tool": "Nmap Scanner", "price": "Free", "rating": 4.8, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://nmap.org", "playstore": "", "description": "Free and open source utility network discovery auditor tool and port infrastructure mapping engine." },
+            { "id": 88, "field": "Cyber Security", "tool": "Metasploit Console", "price": "Free / Paid", "rating": 4.7, "platform": "Linux / Windows", "level": "Advanced", "website": "https://www.metasploit.com", "playstore": "", "description": "Validation framework providing direct code injection blueprints payloads to prove system bugs exploits safely." },
+            { "id": 89, "field": "Cyber Security", "tool": "Gidhra Decoder", "price": "Free", "rating": 4.7, "platform": "Windows / Linux / macOS", "level": "Advanced", "website": "https://ghidra-sre.org", "playstore": "", "description": "NSA developed reverse engineering framework software capable of decomposing binaries down to raw logic streams." },
+            { "id": 90, "field": "Cyber Security", "tool": "John the Ripper", "price": "Free", "rating": 4.5, "platform": "Linux / Windows / macOS", "level": "Intermediate", "website": "https://www.openwall.com/john/", "playstore": "", "description": "Fast password hash cracking tool detecting fragile credential algorithms layouts automatically." },
+            { "id": 91, "field": "Cyber Security", "tool": "OWASP ZAP Edge", "price": "Free", "rating": 4.5, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://www.zaproxy.org", "playstore": "", "description": "Open-source web application security scanner monitoring injection anomalies seamlessly." },
+            { "id": 92, "field": "Cyber Security", "tool": "Aircrack-ng Wireless", "price": "Free", "rating": 4.6, "platform": "Linux", "level": "Intermediate", "website": "https://www.aircrack-ng.org", "playstore": "", "description": "Complete suite of tools to assess WiFi network security focusing on monitoring and cracking actions protocols." },
+            { "id": 93, "field": "Cyber Security", "tool": "TryHackMe Classroom", "price": "Free / Paid", "rating": 4.8, "platform": "Web", "level": "Beginner", "website": "https://tryhackme.com", "playstore": "", "description": "Hands-on cyber security training platform using short interactive labs sandboxes layers." },
+            { "id": 94, "field": "Cyber Security", "tool": "Hashcat Utilities", "price": "Free", "rating": 4.7, "platform": "Linux / Windows / macOS", "level": "Advanced", "website": "https://hashcat.net/hashcat/", "playstore": "", "description": "World's fastest rule-based advanced processing credential recovery engine leveraging GPU matrices computing." },
+            { "id": 95, "field": "Cyber Security", "tool": "Autopsy Forensics", "price": "Free", "rating": 4.5, "platform": "Windows / Linux", "level": "Intermediate", "website": "https://www.autopsy.com", "playstore": "", "description": "Hard drive storage structural investigation platform uncovering dropped artifacts system tracking logs safely." },
+            { "id": 96, "field": "Cyber Security", "tool": "Snort Intrusion IDS", "price": "Free", "rating": 4.6, "platform": "Linux", "level": "Advanced", "website": "https://www.snort.org", "playstore": "", "description": "Open-source network intrusion prevention system parsing incoming telemetry lines packets filters arrays." },
+            { "id": 97, "field": "Cyber Security", "tool": "Splunk Enterprise", "price": "Free / Paid", "rating": 4.6, "platform": "Windows / Linux / Web", "level": "Intermediate", "website": "https://www.splunk.com", "playstore": "https://play.google.com/store/apps/details?id=com.splunk.android.splunkd", "description": "Analytical monitoring system parsing massive server machine logs data into alerts streams panels." },
+            { "id": 98, "field": "Cyber Security", "tool": "CyberChef Web Studio", "price": "Free", "rating": 4.9, "platform": "Web", "level": "Beginner", "website": "https://gchq.github.io/CyberChef/", "playstore": "", "description": "The Ultimate Web App kitchen knife utility to encode, decode, format data and run cryptos setups easily." },
+            { "id": 99, "field": "Cyber Security", "tool": "Hydra Network Login", "price": "Free", "rating": 4.5, "platform": "Linux", "level": "Intermediate", "website": "https://github.com/vanhauser-thc/thc-hydra", "playstore": "", "description": "A very fast network logon cracker which supports numerous communication network protocols." },
+            { "id": 100, "field": "Cyber Security", "tool": "Maltego Visual Graphs", "price": "Free / Paid", "rating": 4.6, "platform": "Windows / Linux / macOS", "level": "Advanced", "website": "https://www.maltego.com", "playstore": "", "description": "Open-source intelligence (OSINT) mapping and graphical link analysis tracker for security auditing data tracks." },
+            { "id": 101, "field": "Cyber Security", "tool": "Gobuster Directory", "price": "Free", "rating": 4.6, "platform": "Windows / Linux / macOS", "level": "Beginner", "website": "https://github.com/OJ/gobuster", "playstore": "", "description": "Tool used to brute-force URI directories, subdomains, and virtual hostnames setups fast natively." },
+            { "id": 102, "field": "Cyber Security", "tool": "Shodan IoT Radar", "price": "Free / Paid", "rating": 4.7, "platform": "Web", "level": "Intermediate", "website": "https://www.shodan.io", "playstore": "", "description": "Search engine for internet-connected tracking devices discovering network ports exposed arrays." }
+        ];
+
+        const domainRegistry = {
+            "AI & ML": { desc: "Deep Neuromorphic Processing networks, LLM Fine Tuning, Framework Arrays, and specialized hardware vector acceleration.", roadmap: "Math Fundamentals ➔ Python Scripts ➔ PyTorch Models ➔ Deployment Cloud Pipelines", icon: "fa-brain" },
+            "Data Science": { desc: "Big data parsing frameworks, warehousing matrices, exploratory analytics computations, and dashboards tracking operational indicators.", roadmap: "SQL Structuring ➔ Python Packages ➔ Visual Dashboards ➔ Cluster Compute Engine Scaling", icon: "fa-chart-pie" },
+            "Web Development": { desc: "Frontend modern compilation rendering pipelines, stateful storage systems, asynchronous servers, and scalable continuous deployment setups.", roadmap: "Core Languages (HTML/JS) ➔ Modern UI Libraries ➔ Relational Database Designs ➔ Cloud Network Actions Edge", icon: "fa-code" },
+            "UI/UX": { desc: "Visual user flow engineering, interactive layouts mapping, component frameworks styling guidelines, and device sensory testing deployment.", roadmap: "Typography Mapping ➔ Scalar Layout Arrays ➔ 3D Space Renderings ➔ Complex Prototyping Systems", icon: "fa-compass-drafting" },
+            "Cyber Security": { desc: "System defensive matrix testing methodologies, packet traffic auditing sequences, network packet analysis, and code vulnerability exploitation workflows.", roadmap: "Network Protocols ➔ Linux Terminal Command Systems ➔ Interception Proxies ➔ Exploitation Lab Sandbox Verification", icon: "fa-shield-halved" }
+        };
+
+        let selectedDomain = "AI & ML";
+        let favoriteToolsList = JSON.parse(localStorage.getItem('favArray')) || [];
+        let compareToolsList = [];
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.app-page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const target = isDark ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', target);
+            document.querySelector('.theme-toggle').innerHTML = target === 'dark' ? '<i class="fa-solid fa-sun"></i> Light Mode' : '<i class="fa-solid fa-moon"></i> Dark Mode';
+        }
+
+        function renderHomeTrending() {
+            const grid = document.getElementById('trendingHomeGrid');
+            const topFour = toolsDatabase.filter(t => t.rating >= 4.8).slice(0, 4);
+            
+            grid.innerHTML = topFour.map(item => `
+                <div class="card">
+                    <div>
+                        <div class="badges-wrapper"><span class="badge badge-trending"><i class="fa-solid fa-fire"></i> High Volume Trending</span></div>
+                        <h3 style="margin-bottom:5px;">${item.tool}</h3>
+                        <span style="font-size:0.75rem; background:var(--bg-color); padding:3px 6px; border-radius:4px;">${item.field}</span>
+                        <p style="font-size:0.88rem; margin-top:12px; line-height:1.4;">${item.description}</p>
+                    </div>
+                    <button onclick="openDomain('${item.field}')" style="margin-top:15px; background:var(--primary-color); border:none; color:white; padding:8px; border-radius:6px; font-weight:600; cursor:pointer;">Go to Ecosystem Domain</button>
+                </div>
+            `).join('');
+        }
+
+        function handleGlobalSearch(event) {
+            if (event.key === "Enter") {
+                const query = event.target.value.toLowerCase().trim();
+                if(!query) return;
+                const match = toolsDatabase.find(t => t.tool.toLowerCase().includes(query) || t.description.toLowerCase().includes(query));
+                if(match) {
+                    openDomain(match.field);
+                    document.getElementById('fieldSelect').value = match.field;
+                    applyFilters();
+                } else {
+                    alert("Tool engaiyum match aagala pa! Verify keyword structural layout.");
+                }
+            }
+        }
+
+        function openDomain(domainName) {
+            selectedDomain = domainName;
+            const data = domainRegistry[domainName];
+            
+            document.getElementById('domainTitle').innerText = domainName;
+            document.getElementById('domainDesc').innerText = data.desc;
+            document.getElementById('domainRoadmap').innerText = data.roadmap;
+            document.getElementById('domainHeroIcon').innerHTML = `<i class="fa-solid ${data.icon}"></i>`;
+            
+            navigateTo('domainPage');
+        }
+
+        function openToolsPageWithLevel(levelValue) {
+            document.getElementById('fieldSelect').value = selectedDomain;
+            document.getElementById('levelSelect').value = levelValue;
+            
+            document.getElementById('backToDomainBtn').onclick = () => { openDomain(selectedDomain); };
+            
+            applyFilters();
+            navigateTo('toolsPage');
+        }
+
+        function applyFilters() {
+            const field = document.getElementById('fieldSelect').value;
+            const level = document.getElementById('levelSelect').value;
+            const price = document.getElementById('priceSelect').value;
+            const platform = document.getElementById('platformSelect').value;
+            const rating = parseFloat(document.getElementById('ratingSelect').value) || 0;
+
+            document.getElementById('toolsPageHeading').innerText = `${field} Platform Engine Configurations`;
+
+            const parsed = toolsDatabase.filter(item => {
+                return item.field === field &&
+                       (level === "" || item.level === level) &&
+                       (price === "" || item.price.includes(price)) &&
+                       (platform === "" || item.platform.includes(platform)) &&
+                       (item.rating >= rating);
+            });
+
+            const grid = document.getElementById('mainToolsGrid');
+            grid.innerHTML = '';
+
+            if (parsed.length === 0) {
+                grid.innerHTML = `<p style="grid-column:1/-1; color:var(--text-muted); padding:20px;">No ecosystem blocks match active filter arrays.</p>`;
+                return;
+            }
+
+            parsed.forEach(item => {
+                const isFav = favoriteToolsList.includes(item.id) ? 'active' : '';
+                const isCompared = compareToolsList.some(c => c.id === item.id) ? 'checked' : '';
+                
+                let badgeGroup = '';
+                if (item.rating >= 4.8) badgeGroup += `<span class="badge badge-top-rated"><i class="fa-solid fa-star"></i> Top Rated Matrix</span>`;
+                if (item.level === 'Beginner') badgeGroup += `<span class="badge badge-beginner"><i class="fa-solid fa-bolt"></i> Beginner Recommended</span>`;
+                if (item.id % 3 === 0) badgeGroup += `<span class="badge badge-recommended"><i class="fa-solid fa-award"></i> Team Recommended</span>`;
+
+                const element = document.createElement('div');
+                element.className = 'card';
+                element.innerHTML = `
+                    <div>
+                        <div class="badges-wrapper">${badgeGroup}</div>
+                        <div class="card-header">
+                            <h3 style="font-size:1.25rem;">${item.tool}</h3>
+                            <div class="action-icons">
+                                <label style="font-size:0.75rem; display:flex; align-items:center; gap:3px; cursor:pointer">
+                                    <input type="checkbox" onchange="toggleCompareEntity(${item.id})" ${isCompared}> Compare
+                                </label>
+                                <button class="fav-btn ${isFav}" onclick="toggleFavoriteEntity(${item.id}, this)">
+                                    <i class="fa-solid fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-meta">
+                            <b>Complexity Level:</b> ${item.level} <br>
+                            <b>Rating Score:</b> ⭐ ${item.rating} <br>
+                            <b>Pricing Structure:</b> ${item.price} <br>
+                            <b>Runtime Platform:</b> ${item.platform}
+                        </div>
+                        <p style="font-size:0.9rem; line-height:1.4;">${item.description}</p>
+                    </div>
+                    <div class="card-links">
+                        <a href="${item.website}" target="_blank" class="btn-link btn-web"><i class="fa-solid fa-globe"></i> Visit Website</a>
+                        ${item.playstore ? `<a href="${item.playstore}" target="_blank" class="btn-link btn-play"><i class="fa-brands fa-google-play"></i> Mobile App</a>` : ''}
+                    </div>
+                `;
+                grid.appendChild(element);
+            });
+        }
+
+        function toggleFavoriteEntity(id, targetElement) {
+            if (favoriteToolsList.includes(id)) {
+                favoriteToolsList = favoriteToolsList.filter(item => item !== id);
+                targetElement.classList.remove('active');
+            } else {
+                favoriteToolsList.push(id);
+                targetElement.classList.add('active');
+            }
+            localStorage.setItem('favArray', JSON.stringify(favoriteToolsList));
+        }
+
+        function toggleCompareEntity(id) {
+            const objectMatch = toolsDatabase.find(t => t.id === id);
+            const trackingIndex = compareToolsList.findIndex(c => c.id === id);
+
+            if (trackingIndex > -1) {
+                compareToolsList.splice(trackingIndex, 1);
+            } else {
+                if (compareToolsList.length >= 3) {
+                    alert("Maximum 3 structural parameters dhaan pa clear screen comparison panna mudiyum!");
+                    applyFilters();
+                    return;
+                }
+                compareToolsList.push(objectMatch);
+            }
+            refreshCompareUI();
+        }
+
+        function refreshCompareUI() {
+            const block = document.getElementById('comparePanelList');
+            if (compareToolsList.length === 0) {
+                block.innerHTML = `No tools locked into comparison grid.`;
+                return;
+            }
+            block.innerHTML = compareToolsList.map(item => `
+                <div class="compare-item">
+                    <span><b>${item.tool}</b> (${item.rating}⭐)</span>
+                    <button style="background:none; border:none; color:#ef4444; cursor:pointer;" onclick="toggleCompareEntity(${item.id}); applyFilters();">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function executeCompareReport() {
+            if(compareToolsList.length === 0) {
+                alert("Tools select pannunga pa processing check panna!");
+                return;
+            }
+            let textOutput = "📊 INTEGRATED SPECIFICATIONS SNAPSHOT:\n\n";
+            compareToolsList.forEach(t => {
+                textOutput += `[${t.tool}] ➔ Score: ${t.rating} ⭐ | Pricing: ${t.price} | Target Scope: ${t.level} | Architecture Stack: ${t.platform}\n\n`;
+            });
+            alert(textOutput);
+        }
+
+        window.onload = () => {
+            renderHomeTrending();
+        };
+    </script>
+</body>
+</html>
